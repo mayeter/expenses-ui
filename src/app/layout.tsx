@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
+import "./globals.css";
+
+const geist = Geist({
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "Harcamalar",
+  description: "Günlük harcama takibi (MVP)",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0f172a",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="tr">
+      <body className={geist.className}>{children}</body>
+    </html>
+  );
+}
