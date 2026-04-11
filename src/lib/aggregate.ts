@@ -1,18 +1,54 @@
-import type { Expense } from "./types";
+import type { Category, Expense } from "./types";
 
-export type DayTotal = { key: string; label: string; total: number };
+/** Recharts `dataKey` — kategori çubukları */
+export function chartCategoryKey(categoryId: number): string {
+  return `c_${categoryId}`;
+}
 
-export function aggregateByDay(expenses: Expense[]): DayTotal[] {
-  const map = new Map<string, number>();
+export type DayCategoryRow = {
+  key: string;
+  label: string;
+  /** Günün tüm kategorilerdeki toplamı (ayrı çubuk) */
+  total: number;
+} & Record<string, number>;
+
+/**
+ * Her gün için: tüm kategorilerde tutar (yoksa 0) + `total` alanı.
+ * `categories` API sırası / sortOrder ile gelmeli (grafik ve lejant aynı renk sırası).
+ */
+export function aggregateByDayAndCategory(
+  expenses: Expense[],
+  categories: Category[],
+): DayCategoryRow[] {
+  const sorted = [...categories].sort(
+    (a, b) => a.sortOrder - b.sortOrder || a.id - b.id,
+  );
+  const dayMap = new Map<string, Map<number, number>>();
+
   for (const e of expenses) {
     const d = new Date(e.occurredAt);
-    const key = toYMDLocal(d);
-    map.set(key, (map.get(key) ?? 0) + e.amount);
+    const dayKey = toYMDLocal(d);
+    if (!dayMap.has(dayKey)) dayMap.set(dayKey, new Map());
+    const m = dayMap.get(dayKey)!;
+    m.set(e.categoryId, (m.get(e.categoryId) ?? 0) + e.amount);
   }
-  const keys = [...map.keys()].sort();
+
+  const keys = [...dayMap.keys()].sort();
   return keys.map((key) => {
-    const [, m, day] = key.split("-");
-    return { key, label: `${day}.${m}`, total: map.get(key) ?? 0 };
+    const perCat = dayMap.get(key)!;
+    let sum = 0;
+    const row: DayCategoryRow = {
+      key,
+      label: formatDayLabel(key),
+      total: 0,
+    } as DayCategoryRow;
+    for (const c of sorted) {
+      const v = perCat.get(c.id) ?? 0;
+      row[chartCategoryKey(c.id)] = v;
+      sum += v;
+    }
+    row.total = sum;
+    return row;
   });
 }
 
@@ -21,4 +57,9 @@ function toYMDLocal(d: Date): string {
   const mo = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${mo}-${day}`;
+}
+
+function formatDayLabel(key: string): string {
+  const [, m, day] = key.split("-");
+  return `${day}.${m}`;
 }

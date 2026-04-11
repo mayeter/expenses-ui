@@ -8,7 +8,7 @@ import {
   fetchCategories,
   fetchExpenses,
 } from "@/lib/api";
-import { aggregateByDay } from "@/lib/aggregate";
+import { aggregateByDayAndCategory } from "@/lib/aggregate";
 import { rollingRange, toYMD } from "@/lib/dates";
 import type { Category, Expense } from "@/lib/types";
 import { ExpenseForm } from "./ExpenseForm";
@@ -58,7 +58,10 @@ export function HomePage() {
     void loadAll();
   }, [loadAll]);
 
-  const chartData = useMemo(() => aggregateByDay(expenses), [expenses]);
+  const chartData = useMemo(
+    () => aggregateByDayAndCategory(expenses, categories),
+    [expenses, categories],
+  );
 
   async function handleCreate(body: Parameters<typeof apiCreate>[0]) {
     await apiCreate(body);
@@ -163,9 +166,9 @@ export function HomePage() {
         {tab === "chart" ? (
           <div>
             <h2 className="mb-3 text-lg font-semibold text-slate-100">
-              Günlük toplam
+              Günlük harcama
             </h2>
-            <ChartLazy data={chartData} />
+            <ChartLazy data={chartData} categories={categories} />
           </div>
         ) : null}
         {tab === "list" ? (
