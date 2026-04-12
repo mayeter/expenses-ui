@@ -1,5 +1,11 @@
-export function formatTry(amount: number): string {
-  return new Intl.NumberFormat("tr-TR", {
+import type { Locale } from "@/lib/i18n/messages";
+
+function intlTag(locale: Locale): string {
+  return locale === "en" ? "en-US" : "tr-TR";
+}
+
+export function formatTry(amount: number, locale: Locale = "tr"): string {
+  return new Intl.NumberFormat(intlTag(locale), {
     style: "currency",
     currency: "TRY",
     minimumFractionDigits: 2,
@@ -7,9 +13,9 @@ export function formatTry(amount: number): string {
   }).format(amount);
 }
 
-export function formatDateTime(iso: string): string {
+export function formatDateTime(iso: string, locale: Locale = "tr"): string {
   const d = new Date(iso);
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(intlTag(locale), {
     dateStyle: "short",
     timeStyle: "short",
   }).format(d);

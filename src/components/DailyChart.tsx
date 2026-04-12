@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import type { DayCategoryRow, PieSlice } from "@/lib/aggregate";
 import { chartCategoryKey } from "@/lib/aggregate";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Category } from "@/lib/types";
 import { formatTry } from "@/lib/format";
 
@@ -63,9 +64,13 @@ function togglePinned(prev: PinnedKey, key: string): PinnedKey {
   return prev === key ? null : key;
 }
 
-function categoryLabel(categories: Category[], dataKey: string): string {
+function categoryLabel(
+  categories: Category[],
+  dataKey: string,
+  totalLabel: string,
+): string {
   if (!dataKey) return "";
-  if (dataKey === TOTAL_KEY) return "Toplam";
+  if (dataKey === TOTAL_KEY) return totalLabel;
   const id = Number(dataKey.replace(/^c_/, ""));
   if (!Number.isFinite(id)) return dataKey;
   return categories.find((c) => c.id === id)?.name ?? dataKey;
@@ -78,6 +83,7 @@ export function DailyChart({
   pieData,
   categories,
 }: Props) {
+  const { t, locale } = useI18n();
   const [pinned, setPinned] = useState<PinnedKey>(null);
 
   useEffect(() => {
@@ -103,7 +109,7 @@ export function DailyChart({
   if (sortedCats.length === 0) {
     return (
       <p className="rounded-2xl bg-surface-muted px-4 py-8 text-center text-slate-400">
-        Grafik için veri yok.
+        {t("chart.noData")}
       </p>
     );
   }
@@ -112,7 +118,7 @@ export function DailyChart({
     if (pieData.length === 0) {
       return (
         <p className="rounded-2xl bg-surface-muted px-4 py-8 text-center text-slate-400">
-          Bu aralıkta kategori dağılımı yok.
+          {t("chart.pieEmpty")}
         </p>
       );
     }
@@ -153,15 +159,17 @@ export function DailyChart({
                 formatter={(value: number | string) => {
                   const v = Number(value);
                   const pct = pieSum > 0 ? ((v / pieSum) * 100).toFixed(1) : "0";
-                  return [`${formatTry(v)} (${pct}%)`, "Tutar"];
+                  return [
+                    `${formatTry(v, locale)} (${pct}%)`,
+                    t("chart.tooltipAmount"),
+                  ];
                 }}
               />
             </PieChart>
           </ResponsiveContainer>
         </div>
         <p className="px-1 text-center text-[11px] text-slate-500">
-          Dilimler kategori toplamlarıdır (ayrı bir “toplam dilimi” yok). Lejanta
-          tıklayınca vurgu sabitlenir.
+          {t("chart.pieHelp")}
         </p>
         <div
           className="flex flex-wrap items-center justify-center gap-2 px-1 pb-1"
@@ -202,7 +210,7 @@ export function DailyChart({
   if (barData.length === 0) {
     return (
       <p className="rounded-2xl bg-surface-muted px-4 py-8 text-center text-slate-400">
-        Grafik için veri yok.
+        {t("chart.noData")}
       </p>
     );
   }
@@ -240,8 +248,12 @@ export function DailyChart({
                 return row?.key ?? "";
               }}
               formatter={(value: number | string, name: string | number) => [
-                formatTry(Number(value)),
-                categoryLabel(sortedCats, String(name ?? "")),
+                formatTry(Number(value), locale),
+                categoryLabel(
+                  sortedCats,
+                  String(name ?? ""),
+                  t("chart.totalSeries"),
+                ),
               ]}
             />
             {barTotalsOnly ? (
@@ -276,12 +288,11 @@ export function DailyChart({
 
       {barTotalsOnly ? (
         <p className="px-1 text-center text-[11px] text-slate-500">
-          Her çubuk seçili günün tüm kategorilerdeki toplam harcamasıdır.
+          {t("chart.barTotalsHint")}
         </p>
       ) : (
         <p className="px-1 text-center text-[11px] text-slate-500">
-          Lejanta tıklayınca o seri sabit kalır; aynısına tekrar tıklayınca hepsi
-          normale döner.
+          {t("chart.barLegendHelp")}
         </p>
       )}
 

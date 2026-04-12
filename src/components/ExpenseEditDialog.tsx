@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { toYMD } from "@/lib/dates";
 import type { Category, Expense } from "@/lib/types";
 
@@ -25,6 +26,7 @@ export function ExpenseEditDialog({
   onClose,
   onSave,
 }: Props) {
+  const { t } = useI18n();
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState(0);
   const [note, setNote] = useState("");
@@ -54,14 +56,15 @@ export function ExpenseEditDialog({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!expense) return;
     setErr(null);
     const n = Number(String(amount).replace(",", "."));
     if (!Number.isFinite(n) || n <= 0) {
-      setErr("Geçerli bir tutar girin.");
+      setErr(t("errors.invalidAmount"));
       return;
     }
     if (!categoryId) {
-      setErr("Kategori seçin.");
+      setErr(t("errors.pickCategory"));
       return;
     }
     setBusy(true);
@@ -74,7 +77,7 @@ export function ExpenseEditDialog({
       });
       onClose();
     } catch (er) {
-      setErr(er instanceof Error ? er.message : "Güncellenemedi");
+      setErr(er instanceof Error ? er.message : t("errors.updateFailed"));
     } finally {
       setBusy(false);
     }
@@ -99,7 +102,7 @@ export function ExpenseEditDialog({
           id="edit-expense-title"
           className="mb-4 text-lg font-semibold text-slate-100"
         >
-          Harcamayı düzenle
+          {t("edit.title")}
         </h2>
         {err ? (
           <p className="mb-3 rounded-lg bg-red-950/80 px-3 py-2 text-sm text-red-200">
@@ -108,7 +111,7 @@ export function ExpenseEditDialog({
         ) : null}
         <div className="flex flex-col gap-3">
           <label className="flex flex-col gap-1 text-sm text-slate-300">
-            Tutar (TL)
+            {t("form.amount")}
             <input
               type="text"
               inputMode="decimal"
@@ -118,7 +121,7 @@ export function ExpenseEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1 text-sm text-slate-300">
-            Tarih
+            {t("form.date")}
             <input
               type="date"
               value={day}
@@ -127,7 +130,7 @@ export function ExpenseEditDialog({
             />
           </label>
           <label className="flex flex-col gap-1 text-sm text-slate-300">
-            Kategori
+            {t("form.category")}
             <select
               value={categoryId || ""}
               onChange={(e) => setCategoryId(Number(e.target.value))}
@@ -141,7 +144,7 @@ export function ExpenseEditDialog({
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm text-slate-300">
-            Not
+            {t("edit.note")}
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -156,14 +159,14 @@ export function ExpenseEditDialog({
             onClick={onClose}
             className="min-h-touch flex-1 rounded-xl border border-slate-600 text-sm font-medium text-slate-300 hover:bg-slate-800"
           >
-            Vazgeç
+            {t("edit.cancel")}
           </button>
           <button
             type="submit"
             disabled={busy}
             className="min-h-touch flex-1 rounded-xl bg-accent font-medium text-surface hover:bg-sky-300 disabled:opacity-50"
           >
-            {busy ? "Kaydediliyor…" : "Kaydet"}
+            {busy ? t("form.saving") : t("form.save")}
           </button>
         </div>
       </form>

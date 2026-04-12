@@ -14,26 +14,27 @@ import {
   aggregateForPieChart,
 } from "@/lib/aggregate";
 import { rollingRange, toYMD } from "@/lib/dates";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { Category, Expense } from "@/lib/types";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { ChartLoading } from "./ChartLoading";
 import { ExpenseEditDialog } from "./ExpenseEditDialog";
 import { ExpenseForm } from "./ExpenseForm";
 import { ExpenseList } from "./ExpenseList";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const ChartLazy = dynamic(
   () => import("./DailyChart").then((m) => ({ default: m.DailyChart })),
   {
     ssr: false,
-    loading: () => (
-      <div className="flex h-72 items-center justify-center rounded-2xl bg-surface-muted text-slate-400">
-        Grafik yükleniyor…
-      </div>
-    ),
+    loading: () => <ChartLoading />,
   },
 );
 
 type Tab = "add" | "chart" | "list";
 
 export function HomePage() {
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("add");
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -56,7 +57,7 @@ export function HomePage() {
       setCategories(cats);
       setExpenses(ex);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Yükleme hatası");
+      setError(e instanceof Error ? e.message : t("errors.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -125,11 +126,14 @@ export function HomePage() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 pb-28 pt-4">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-50">
-          Harcamalar
-        </h1>
-        <p className="text-sm text-slate-400">TL · tek liste (MVP)</p>
+      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-50">
+            {t("app.title")}
+          </h1>
+          <p className="text-sm text-slate-400">{t("app.subtitle")}</p>
+        </div>
+        <LanguageSwitcher />
       </header>
 
       {error ? (
@@ -140,7 +144,7 @@ export function HomePage() {
 
       <section className="mb-4 rounded-2xl bg-surface-muted/80 p-3">
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
-          Aralık
+          {t("range.title")}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -148,30 +152,30 @@ export function HomePage() {
             onClick={() => setPreset(7)}
             className="rounded-full bg-surface px-3 py-1.5 text-sm text-slate-200 ring-1 ring-slate-600"
           >
-            7 gün
+            {t("range.days7")}
           </button>
           <button
             type="button"
             onClick={() => setPreset(30)}
             className="rounded-full bg-surface px-3 py-1.5 text-sm text-slate-200 ring-1 ring-slate-600"
           >
-            30 gün
+            {t("range.days30")}
           </button>
           <button
             type="button"
             onClick={() => {
-              const t = toYMD(new Date());
-              setFrom(t);
-              setTo(t);
+              const day = toYMD(new Date());
+              setFrom(day);
+              setTo(day);
             }}
             className="rounded-full bg-surface px-3 py-1.5 text-sm text-slate-200 ring-1 ring-slate-600"
           >
-            Bugün
+            {t("range.today")}
           </button>
         </div>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <label className="flex flex-1 flex-col gap-1 text-xs text-slate-400">
-            Başlangıç
+            {t("range.from")}
             <input
               type="date"
               value={from}
@@ -180,7 +184,7 @@ export function HomePage() {
             />
           </label>
           <label className="flex flex-1 flex-col gap-1 text-xs text-slate-400">
-            Bitiş
+            {t("range.to")}
             <input
               type="date"
               value={to}
@@ -195,7 +199,7 @@ export function HomePage() {
           disabled={loading}
           className="mt-3 w-full min-h-touch rounded-xl border border-accent/50 text-sm font-medium text-accent hover:bg-accent/10 disabled:opacity-50"
         >
-          {loading ? "Yükleniyor…" : "Verileri yenile"}
+          {loading ? t("range.loading") : t("range.refresh")}
         </button>
       </section>
 
@@ -210,7 +214,7 @@ export function HomePage() {
         {tab === "chart" ? (
           <div>
             <h2 className="mb-3 text-lg font-semibold text-slate-100">
-              Grafikler
+              {t("charts.title")}
             </h2>
             <div className="mb-3 flex rounded-xl bg-surface-muted/80 p-1 ring-1 ring-slate-700">
               <button
@@ -222,7 +226,7 @@ export function HomePage() {
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
-                Çubuk
+                {t("charts.bar")}
               </button>
               <button
                 type="button"
@@ -233,17 +237,17 @@ export function HomePage() {
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
-                Pasta
+                {t("charts.pie")}
               </button>
             </div>
             {chartVariant === "bar" ? (
               <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-700 bg-surface-muted/60 px-3 py-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-200">
-                    Günlük toplam çubuğu
+                    {t("charts.dailyTotalBar")}
                   </p>
                   <p className="text-xs text-slate-500">
-                    Kapalı: güne göre kategoriler. Açık: güne göre tek toplam.
+                    {t("charts.dailyTotalBarHint")}
                   </p>
                 </div>
                 <button
@@ -274,10 +278,12 @@ export function HomePage() {
         ) : null}
         {tab === "list" ? (
           <div>
-            <h2 className="mb-3 text-lg font-semibold text-slate-100">Liste</h2>
+            <h2 className="mb-3 text-lg font-semibold text-slate-100">
+              {t("list.title")}
+            </h2>
             <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-surface-muted/80 p-3">
               <label className="flex flex-col gap-1 text-xs text-slate-400">
-                Kategori
+                {t("list.category")}
                 <select
                   value={listCategoryId === "" ? "" : String(listCategoryId)}
                   onChange={(e) => {
@@ -286,7 +292,7 @@ export function HomePage() {
                   }}
                   className="min-h-touch rounded-xl border border-slate-600 bg-surface px-3 text-sm text-slate-100"
                 >
-                  <option value="">Tümü</option>
+                  <option value="">{t("list.all")}</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -295,12 +301,12 @@ export function HomePage() {
                 </select>
               </label>
               <label className="flex flex-col gap-1 text-xs text-slate-400">
-                Ara (not veya kategori adı)
+                {t("list.search")}
                 <input
                   type="search"
                   value={listQuery}
                   onChange={(e) => setListQuery(e.target.value)}
-                  placeholder="ör. market"
+                  placeholder={t("list.searchPlaceholder")}
                   autoComplete="off"
                   className="min-h-touch rounded-xl border border-slate-600 bg-surface px-3 text-sm text-slate-100 placeholder:text-slate-500"
                 />
@@ -327,11 +333,11 @@ export function HomePage() {
         <div className="mx-auto grid max-w-lg grid-cols-3 gap-1 px-2 py-2">
           {(
             [
-              ["add", "Ekle"],
-              ["chart", "Grafik"],
-              ["list", "Liste"],
+              ["add", "nav.add"],
+              ["chart", "nav.chart"],
+              ["list", "nav.list"],
             ] as const
-          ).map(([id, label]) => (
+          ).map(([id, key]) => (
             <button
               key={id}
               type="button"
@@ -342,7 +348,7 @@ export function HomePage() {
                   : "text-slate-300 hover:bg-slate-800"
               }`}
             >
-              {label}
+              {t(key as MessageKey)}
             </button>
           ))}
         </div>

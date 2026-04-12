@@ -3,7 +3,7 @@ import type { Category, Expense } from "./types";
 function baseUrl(): string {
   const b = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
   if (!b) {
-    throw new Error("NEXT_PUBLIC_API_URL tanımlı değil (.env.local)");
+    throw new Error("NEXT_PUBLIC_API_URL is not set (see .env.local)");
   }
   return b;
 }
