@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Expense receipt">
+  <title>Harcamalar</title>
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <path
+    fill="#f8fafc"
+    stroke="#38bdf8"
+    stroke-width="10"
+    stroke-linejoin="round"
+    d="M118 118 h276 c10 0 18 8 18 18 v258 c0 10 -8 18 -18 18 H118 c-10 0 -18 -8 -18 -18 V136 c0 -10 8 -18 18 -18z"
+  />
+  <path
+    fill="#f8fafc"
+    d="M100 118 c28 18 52 -12 80 8 s52 -10 80 6 52 -8 80 8 52 -14 80 10 V128 H100z"
+  />
+  <path
+    fill="#e2e8f0"
+    stroke="#0ea5e9"
+    stroke-width="8"
+    stroke-linejoin="round"
+    d="M118 118 L210 118 L118 210 Z"
+  />
+  <path
+    stroke="#94a3b8"
+    stroke-width="14"
+    stroke-linecap="round"
+    fill="none"
+    d="M158 248 q40 8 80 0 t80 0 t80 0"
+  />
+  <path
+    stroke="#94a3b8"
+    stroke-width="14"
+    stroke-linecap="round"
+    fill="none"
+    d="M158 298 q30 6 60 0 t60 0 t60 0 t60 0"
+  />
+  <path
+    stroke="#94a3b8"
+    stroke-width="14"
+    stroke-linecap="round"
+    fill="none"
+    d="M158 348 q50 10 100 0 t100 0"
+  />
+  <rect x="148" y="388" width="216" height="36" rx="12" fill="#38bdf8" opacity="0.9"/>
+  <rect x="160" y="398" width="120" height="16" rx="6" fill="#0f172a" opacity="0.25"/>
+  <circle cx="388" cy="168" r="36" fill="none" stroke="#f472b6" stroke-width="10" opacity="0.9"/>
+  <path
+    d="M368 168 l14 14 28 -32"
+    fill="none"
+    stroke="#f472b6"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
