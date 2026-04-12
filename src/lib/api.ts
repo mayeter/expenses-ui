@@ -1,11 +1,21 @@
 import type { Category, Expense } from "./types";
 
 function baseUrl(): string {
-  const b = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-  if (!b) {
-    throw new Error("NEXT_PUBLIC_API_URL is not set (see .env.local)");
+  const proxy = process.env.NEXT_PUBLIC_API_PROXY_BASE?.replace(/\/$/, "");
+  if (proxy) return proxy;
+  const direct = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+  if (direct) return direct;
+  return "/api/v1";
+}
+
+/** Go kökü (http...) ise /api/ önekini ekler; BFF (/api/v1) ise sadece resource yolunu ekler. */
+function apiPath(resourcePath: string): string {
+  const base = baseUrl();
+  const path = resourcePath.replace(/^\//, "");
+  if (base.startsWith("http://") || base.startsWith("https://")) {
+    return `${base}/api/${path}`;
   }
-  return b;
+  return `${base}/${path}`;
 }
 
 async function handle<T>(res: Response): Promise<T> {
@@ -20,15 +30,13 @@ async function handle<T>(res: Response): Promise<T> {
 }
 
 export async function fetchCategories(): Promise<Category[]> {
-  const res = await fetch(`${baseUrl()}/api/categories`);
+  const res = await fetch(apiPath("categories"));
   return handle<Category[]>(res);
 }
 
 export async function fetchExpenses(from: string, to: string): Promise<Expense[]> {
-  const u = new URL(`${baseUrl()}/api/expenses`);
-  u.searchParams.set("from", from);
-  u.searchParams.set("to", to);
-  const res = await fetch(u.toString());
+  const q = new URLSearchParams({ from, to });
+  const res = await fetch(`${apiPath("expenses")}?${q}`);
   return handle<Expense[]>(res);
 }
 
@@ -38,7 +46,7 @@ export async function createExpense(body: {
   note?: string;
   occurredAt?: string;
 }): Promise<Expense> {
-  const res = await fetch(`${baseUrl()}/api/expenses`, {
+  const res = await fetch(apiPath("expenses"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -55,7 +63,7 @@ export async function updateExpense(
     occurredAt?: string;
   },
 ): Promise<Expense> {
-  const res = await fetch(`${baseUrl()}/api/expenses/${id}`, {
+  const res = await fetch(apiPath(`expenses/${id}`), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -64,6 +72,6 @@ export async function updateExpense(
 }
 
 export async function deleteExpense(id: number): Promise<void> {
-  const res = await fetch(`${baseUrl()}/api/expenses/${id}`, { method: "DELETE" });
+  const res = await fetch(apiPath(`expenses/${id}`), { method: "DELETE" });
   await handle<void>(res);
 }

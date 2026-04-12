@@ -1,5 +1,6 @@
 "use client";
 
+import { UserButton, useUser } from "@clerk/nextjs";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -35,6 +36,27 @@ type Tab = "add" | "chart" | "list";
 
 export function HomePage() {
   const { t } = useI18n();
+  const { user, isLoaded } = useUser();
+  const profileLabel = useMemo((): { text: string; title: string } | null => {
+    if (!isLoaded || !user) return null;
+    const first = user.firstName?.trim();
+    const last = user.lastName?.trim();
+    const fromNames = [first, last].filter((p): p is string => Boolean(p)).join(" ");
+    if (fromNames) return { text: fromNames, title: fromNames };
+    const full = user.fullName?.trim();
+    if (full) return { text: full, title: full };
+    const uname = user.username?.trim();
+    if (uname) return { text: uname, title: uname };
+    const email =
+      user.primaryEmailAddress?.emailAddress?.trim() ??
+      user.emailAddresses?.[0]?.emailAddress?.trim();
+    if (email) {
+      const at = email.indexOf("@");
+      const text = at > 0 ? email.slice(0, at) : email;
+      return { text, title: email };
+    }
+    return null;
+  }, [isLoaded, user]);
   const [tab, setTab] = useState<Tab>("add");
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -133,7 +155,20 @@ export function HomePage() {
           </h1>
           <p className="text-sm text-slate-400">{t("app.subtitle")}</p>
         </div>
-        <LanguageSwitcher />
+        <div className="flex flex-row items-center justify-end gap-3 sm:flex-col sm:items-end">
+          <div className="flex max-w-[min(100%,18rem)] flex-row items-center justify-end gap-2 sm:max-w-none">
+            {profileLabel ? (
+              <span
+                className="truncate text-right text-sm font-medium text-slate-200"
+                title={profileLabel.title}
+              >
+                {profileLabel.text}
+              </span>
+            ) : null}
+            <UserButton />
+          </div>
+          <LanguageSwitcher />
+        </div>
       </header>
 
       {error ? (
