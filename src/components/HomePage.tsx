@@ -9,7 +9,10 @@ import {
   fetchExpenses,
   updateExpense as apiUpdate,
 } from "@/lib/api";
-import { aggregateByDayAndCategory } from "@/lib/aggregate";
+import {
+  aggregateByDayAndCategory,
+  aggregateForPieChart,
+} from "@/lib/aggregate";
 import { rollingRange, toYMD } from "@/lib/dates";
 import type { Category, Expense } from "@/lib/types";
 import { ExpenseEditDialog } from "./ExpenseEditDialog";
@@ -67,6 +70,14 @@ export function HomePage() {
     () => aggregateByDayAndCategory(expenses, categories),
     [expenses, categories],
   );
+
+  const pieData = useMemo(
+    () => aggregateForPieChart(expenses, categories),
+    [expenses, categories],
+  );
+
+  const [chartVariant, setChartVariant] = useState<"bar" | "pie">("bar");
+  const [barTotalsOnly, setBarTotalsOnly] = useState(false);
 
   const listFiltered = useMemo(() => {
     const q = listQuery.trim().toLowerCase();
@@ -199,9 +210,66 @@ export function HomePage() {
         {tab === "chart" ? (
           <div>
             <h2 className="mb-3 text-lg font-semibold text-slate-100">
-              Günlük harcama
+              Grafikler
             </h2>
-            <ChartLazy data={chartData} categories={categories} />
+            <div className="mb-3 flex rounded-xl bg-surface-muted/80 p-1 ring-1 ring-slate-700">
+              <button
+                type="button"
+                onClick={() => setChartVariant("bar")}
+                className={`min-h-touch flex-1 rounded-lg px-3 text-sm font-medium transition ${
+                  chartVariant === "bar"
+                    ? "bg-accent text-surface"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                Çubuk
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartVariant("pie")}
+                className={`min-h-touch flex-1 rounded-lg px-3 text-sm font-medium transition ${
+                  chartVariant === "pie"
+                    ? "bg-accent text-surface"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                Pasta
+              </button>
+            </div>
+            {chartVariant === "bar" ? (
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-700 bg-surface-muted/60 px-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-200">
+                    Günlük toplam çubuğu
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Kapalı: güne göre kategoriler. Açık: güne göre tek toplam.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={barTotalsOnly}
+                  onClick={() => setBarTotalsOnly((v) => !v)}
+                  className={`relative h-9 w-14 shrink-0 rounded-full transition-colors ${
+                    barTotalsOnly ? "bg-accent" : "bg-slate-600"
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none absolute top-1 left-1 h-7 w-7 rounded-full bg-white shadow transition-transform ${
+                      barTotalsOnly ? "translate-x-6" : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
+            ) : null}
+            <ChartLazy
+              variant={chartVariant}
+              barTotalsOnly={barTotalsOnly}
+              barData={chartData}
+              pieData={pieData}
+              categories={categories}
+            />
           </div>
         ) : null}
         {tab === "list" ? (

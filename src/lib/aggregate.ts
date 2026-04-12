@@ -63,3 +63,30 @@ function formatDayLabel(key: string): string {
   const [, m, day] = key.split("-");
   return `${day}.${m}`;
 }
+
+/** Pasta: aralıktaki harcamaların kategori toplamları (yalnızca tutarı pozitif olanlar). */
+export type PieSlice = {
+  categoryId: number;
+  name: string;
+  value: number;
+};
+
+export function aggregateForPieChart(
+  expenses: Expense[],
+  categories: Category[],
+): PieSlice[] {
+  const sorted = [...categories].sort(
+    (a, b) => a.sortOrder - b.sortOrder || a.id - b.id,
+  );
+  const sums = new Map<number, number>();
+  for (const e of expenses) {
+    sums.set(e.categoryId, (sums.get(e.categoryId) ?? 0) + e.amount);
+  }
+  return sorted
+    .map((c) => ({
+      categoryId: c.id,
+      name: c.name,
+      value: sums.get(c.id) ?? 0,
+    }))
+    .filter((s) => s.value > 0);
+}
