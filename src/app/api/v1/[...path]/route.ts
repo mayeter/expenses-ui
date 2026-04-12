@@ -24,8 +24,8 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
   url.search = req.nextUrl.search;
 
   const headers = new Headers();
-  const ct = req.headers.get("content-type");
-  if (ct) headers.set("content-type", ct);
+  const reqCt = req.headers.get("content-type");
+  if (reqCt) headers.set("content-type", reqCt);
   const accept = req.headers.get("accept");
   if (accept) headers.set("accept", accept);
   if (secret) {
@@ -51,13 +51,21 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
     return NextResponse.json({ error: "Upstream unavailable" }, { status: 502 });
   }
 
-  const out = new Headers();
-  for (const name of ["content-type", "content-length", "cache-control"] as const) {
-    const v = upstream.headers.get(name);
-    if (v) out.set(name, v);
-  }
+  // Tüm gövdeyi belleğe al: akış + upstream Content-Length birlikte kullanılırsa
+  // (gzip açılmış gövde vs. eski başlık) istemci yanıtı kesip JSON.parse hatasına yol açabiliyor.
+  const skipBody =
+    req.method === "HEAD" ||
+    upstream.status === 204 ||
+    upstream.status === 304;
+  const body = skipBody ? null : await upstream.arrayBuffer();
 
-  return new NextResponse(upstream.body, {
+  const out = new Headers();
+  const resCt = upstream.headers.get("content-type");
+  if (resCt) out.set("content-type", resCt);
+  const resCc = upstream.headers.get("cache-control");
+  if (resCc) out.set("cache-control", resCc);
+
+  return new NextResponse(body, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers: out,
