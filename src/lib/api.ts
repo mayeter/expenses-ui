@@ -46,6 +46,23 @@ export async function createExpense(body: {
   return handle<Expense>(res);
 }
 
+export async function updateExpense(
+  id: number,
+  body: {
+    amount?: number;
+    categoryId?: number;
+    note?: string;
+    occurredAt?: string;
+  },
+): Promise<Expense> {
+  const res = await fetch(`${baseUrl()}/api/expenses/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return handle<Expense>(res);
+}
+
 export async function deleteExpense(id: number): Promise<void> {
   const res = await fetch(`${baseUrl()}/api/expenses/${id}`, { method: "DELETE" });
   await handle<void>(res);

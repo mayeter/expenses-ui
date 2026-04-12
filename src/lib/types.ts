@@ -7,6 +7,7 @@ export type Category = {
 
 export type Expense = {
   id: number;
+  userId?: number | null;
   categoryId: number;
   category?: { id: number; name: string; slug: string };
   amount: number;

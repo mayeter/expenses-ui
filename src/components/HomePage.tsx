@@ -7,10 +7,12 @@ import {
   deleteExpense as apiDelete,
   fetchCategories,
   fetchExpenses,
+  updateExpense as apiUpdate,
 } from "@/lib/api";
 import { aggregateByDayAndCategory } from "@/lib/aggregate";
 import { rollingRange, toYMD } from "@/lib/dates";
 import type { Category, Expense } from "@/lib/types";
+import { ExpenseEditDialog } from "./ExpenseEditDialog";
 import { ExpenseForm } from "./ExpenseForm";
 import { ExpenseList } from "./ExpenseList";
 
@@ -36,6 +38,9 @@ export function HomePage() {
   const [to, setTo] = useState(() => rollingRange(30).to);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Expense | null>(null);
+  const [listCategoryId, setListCategoryId] = useState<number | "">("");
+  const [listQuery, setListQuery] = useState("");
 
   const loadAll = useCallback(async () => {
     setError(null);
@@ -63,6 +68,21 @@ export function HomePage() {
     [expenses, categories],
   );
 
+  const listFiltered = useMemo(() => {
+    const q = listQuery.trim().toLowerCase();
+    return expenses.filter((e) => {
+      if (listCategoryId !== "" && e.categoryId !== listCategoryId) {
+        return false;
+      }
+      if (q) {
+        const inNote = (e.note ?? "").toLowerCase().includes(q);
+        const inCat = (e.category?.name ?? "").toLowerCase().includes(q);
+        if (!inNote && !inCat) return false;
+      }
+      return true;
+    });
+  }, [expenses, listCategoryId, listQuery]);
+
   async function handleCreate(body: Parameters<typeof apiCreate>[0]) {
     await apiCreate(body);
     await loadAll();
@@ -70,6 +90,19 @@ export function HomePage() {
 
   async function handleDelete(id: number) {
     await apiDelete(id);
+    await loadAll();
+  }
+
+  async function handleUpdate(
+    id: number,
+    body: {
+      amount: number;
+      categoryId: number;
+      note: string;
+      occurredAt: string;
+    },
+  ) {
+    await apiUpdate(id, body);
     await loadAll();
   }
 
@@ -174,10 +207,53 @@ export function HomePage() {
         {tab === "list" ? (
           <div>
             <h2 className="mb-3 text-lg font-semibold text-slate-100">Liste</h2>
-            <ExpenseList expenses={expenses} onDelete={handleDelete} />
+            <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-surface-muted/80 p-3">
+              <label className="flex flex-col gap-1 text-xs text-slate-400">
+                Kategori
+                <select
+                  value={listCategoryId === "" ? "" : String(listCategoryId)}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setListCategoryId(v === "" ? "" : Number(v));
+                  }}
+                  className="min-h-touch rounded-xl border border-slate-600 bg-surface px-3 text-sm text-slate-100"
+                >
+                  <option value="">Tümü</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-xs text-slate-400">
+                Ara (not veya kategori adı)
+                <input
+                  type="search"
+                  value={listQuery}
+                  onChange={(e) => setListQuery(e.target.value)}
+                  placeholder="ör. market"
+                  autoComplete="off"
+                  className="min-h-touch rounded-xl border border-slate-600 bg-surface px-3 text-sm text-slate-100 placeholder:text-slate-500"
+                />
+              </label>
+            </div>
+            <ExpenseList
+              expenses={listFiltered}
+              allCount={expenses.length}
+              onEdit={setEditing}
+              onDelete={handleDelete}
+            />
           </div>
         ) : null}
       </div>
+
+      <ExpenseEditDialog
+        expense={editing}
+        categories={categories}
+        onClose={() => setEditing(null)}
+        onSave={handleUpdate}
+      />
 
       <nav className="fixed bottom-0 left-0 right-0 border-t border-slate-700 bg-surface-muted/95 pb-safe backdrop-blur supports-[backdrop-filter]:bg-surface-muted/80">
         <div className="mx-auto grid max-w-lg grid-cols-3 gap-1 px-2 py-2">
