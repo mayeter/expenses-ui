@@ -1,37 +1,32 @@
 # Expenses Web (MVP)
 
-Günlük harcamaları kaydetme, listeleme ve günlük toplamlara göre **bar chart** gösterme arayüzü.
+Harcama kaydı, liste, filtreleme, düzenleme ve **çubuk + pasta** grafikleri; **Türkçe / İngilizce** arayüz; **PWA** (manifest + ikon). Mobile-first.
 
-## Önerilen stack
+## Stack
 
-| Katman | Seçim | Gerekçe |
-|--------|--------|---------|
-| Framework | **Next.js 15** (App Router) | Vercel’de tek tık deploy, React ekosistemi |
-| Dil | TypeScript | Backend ile ortak zihinsel model |
-| Stil | **Tailwind CSS** | Hızlı UI, tutarlı spacing |
-| Grafik | **Recharts** | React ile basit bar chart |
+| Katman | Seçim |
+|--------|--------|
+| Framework | **Next.js 15** (App Router) |
+| Dil | TypeScript |
+| Stil | **Tailwind CSS** |
+| Grafik | **Recharts** |
+| Dil (i18n) | Özel context + `localStorage` (`expenses-locale`) |
 
-İstemci, API taban URL’ini ortam değişkeninden okur (`NEXT_PUBLIC_API_URL`), böylece preview/production backend’e yönlendirilebilir.
+## Özellikler (güncel)
 
-## Mobil stratejisi (MVP)
+- Harcama ekleme; **düzenleme** (modal); silme.
+- Liste: **tarih aralığı** (üst bölüm), **kategori** + **metin araması** (not / kategori adı).
+- **Grafikler:** Çubuk / pasta; çubukta **günlük toplam çubuğu** anahtarı (kategori / tek toplam); lejant ile vurgu (pasta: kategori dilimleri, ayrı “toplam dilimi” yok).
+- **Dil:** TR / EN — başlıktaki anahtar; `formatTry` / `formatDateTime` locale’e göre (`tr-TR` / `en-US`).
+- **PWA:** `app/manifest.ts`, `public/brand-icon.svg` (veya `public/billing-icon.png` ile manifest/metadata güncellenebilir).
+- **Geliştirme:** İsteğe bağlı `DEV_LAN_HOSTNAME` — `next.config.ts` içinde `allowedDevOrigins` (LAN IP ile `next dev`).
 
-**Üç ayrı build (web + Android + iOS)** genelde ya **native** (Swift/Kotlin) ya da **Expo/React Native** gibi ikinci bir istemci demek; MVP süresini ve bakımı ciddi artırır.
+## Mobil stratejisi
 
-Bu proje için hedef:
+1. **Şimdi:** Responsive web + PWA; telefon tarayıcısı hedefi.
+2. **Sonra:** Native uygulama aynı Go API + **Clerk JWT** ile mümkün; web tarafında **BFF** (Route Handler → Go + sunucu sırrı) planı `ROADMAP.md` içinde.
 
-1. **Tek kod tabanı — responsive web:** Viewport, dokunma için yeterli tıklama alanı (~44px), okunabilir tipografi, form ve liste akışının dar ekranda tek sütun çalışması. Bu, telefondan **Safari / Chrome** ile kullanım için çoğu harcama uygulaması MVP’sinde **yeterli** kabul edilir.
-2. **İsteğe bağlı sonraki adım — PWA:** `manifest` + (gerekirse) service worker ile “Ana ekrana ekle”, tam ekrana yakın his; App Store / Play zorunluluğu yok.
-3. **Daha sonra — native / mağaza:** Kullanım verisi veya iş gereksinimi netleşince değerlendirilir.
-
-İlk tasarım kararı: **mobile-first layout** (önce dar ekran, sonra masaüstüne genişletme).
-
-## Özellik özeti (MVP)
-
-1. Harcama formu: tutar (TL), tarih, kategori (önceden tanımlı etiketler), opsiyonel not.
-2. Liste: tarih / kategori filtreleri (minimal).
-3. Grafik: seçilen aralıkta **güne göre toplam harcama** (bar chart).
-
-## Yerel geliştirme (yakında)
+## Yerel geliştirme
 
 ```bash
 cp .env.local.example .env.local
@@ -39,13 +34,18 @@ npm install
 npm run dev
 ```
 
-*(İlk kod commit’inde `package.json` ve örnek env eklenecek.)*
+`.env.local` içinde en azından `NEXT_PUBLIC_API_URL` (Go kökü, sonda `/` yok). İsteğe bağlı: `DEV_LAN_HOSTNAME` (ör. `10.0.0.5`).
 
 ## Vercel
 
-- Root Directory: `expenses-frontend` (monorepo kökünden deploy ediyorsan).
-- `NEXT_PUBLIC_API_URL`: deploy ettiğin backend URL’i.
+- Root: `expenses-frontend`.
+- `NEXT_PUBLIC_API_URL`: production backend URL’i.
+- Özel domain: DNS’te `cname.vercel-dns.com` kullanımı; `https` zorunlu.
 
-## Bu repo
+## Planlanan (auth)
 
-Bu dizin bağımsız bir **git** deposudur.
+- **Clerk** (Google) + Next üzerinden oturum; istemcinin Go’yu doğrudan çağırmaması hedefi (**BFF**). Detay üst `ROADMAP.md`.
+
+## Repo
+
+Bu dizin bağımsız bir **git** deposu olabilir.
