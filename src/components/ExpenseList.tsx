@@ -9,6 +9,8 @@ type Props = {
   allCount: number;
   onEdit: (e: Expense) => void;
   onDelete: (id: number) => Promise<void>;
+  /** Boş liste kartında “harcama ekle” için Ekle sekmesine geçirir */
+  onGoToAdd?: () => void;
 };
 
 export function ExpenseList({
@@ -16,14 +18,29 @@ export function ExpenseList({
   allCount,
   onEdit,
   onDelete,
+  onGoToAdd,
 }: Props) {
   const { t, locale } = useI18n();
 
   if (allCount === 0) {
     return (
-      <p className="rounded-2xl bg-surface-muted px-4 py-8 text-center text-slate-400">
-        {t("list.emptyRange")}
-      </p>
+      <div className="rounded-2xl border border-slate-600/70 bg-gradient-to-b from-surface-muted to-surface-muted/70 px-5 py-10 text-center shadow-sm shadow-black/20">
+        <p className="text-lg font-semibold tracking-tight text-slate-100">
+          {t("list.welcomeTitle")}
+        </p>
+        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-slate-400">
+          {t("list.welcomeBody")}
+        </p>
+        {onGoToAdd ? (
+          <button
+            type="button"
+            onClick={onGoToAdd}
+            className="mt-6 min-h-touch rounded-xl bg-accent px-5 text-sm font-semibold text-surface shadow-sm transition hover:brightness-110 active:brightness-95"
+          >
+            {t("list.welcomeCta")}
+          </button>
+        ) : null}
+      </div>
     );
   }
 

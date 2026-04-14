@@ -108,7 +108,7 @@ export function DailyChart({
 
   if (sortedCats.length === 0) {
     return (
-      <p className="rounded-2xl bg-surface-muted px-4 py-8 text-center text-slate-400">
+      <p className="mx-auto max-w-md rounded-2xl bg-surface-muted px-4 py-8 text-center text-sm leading-relaxed text-slate-400">
         {t("chart.noData")}
       </p>
     );
@@ -209,7 +209,7 @@ export function DailyChart({
   /* --- bar --- */
   if (barData.length === 0) {
     return (
-      <p className="rounded-2xl bg-surface-muted px-4 py-8 text-center text-slate-400">
+      <p className="mx-auto max-w-md rounded-2xl bg-surface-muted px-4 py-8 text-center text-sm leading-relaxed text-slate-400">
         {t("chart.noData")}
       </p>
     );

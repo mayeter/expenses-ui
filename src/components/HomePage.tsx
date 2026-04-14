@@ -352,6 +352,7 @@ export function HomePage() {
               allCount={expenses.length}
               onEdit={setEditing}
               onDelete={handleDelete}
+              onGoToAdd={() => setTab("add")}
             />
           </div>
         ) : null}

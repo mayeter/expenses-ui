@@ -28,7 +28,8 @@ const tr = {
     "Kapalı: güne göre kategoriler. Açık: güne göre tek toplam.",
   "charts.loading": "Grafik yükleniyor…",
 
-  "chart.noData": "Grafik için veri yok.",
+  "chart.noData":
+    "Bu aralıkta grafiklenecek harcama yok. Ekle sekmesinden kayıt ekleyebilir veya tarih aralığını değiştirebilirsin.",
   "chart.pieEmpty": "Bu aralıkta kategori dağılımı yok.",
   "chart.pieHelp":
     "Dilimler kategori toplamlarıdır (ayrı bir “toplam dilimi” yok). Lejanta tıklayınca vurgu sabitlenir.",
@@ -44,7 +45,10 @@ const tr = {
   "list.all": "Tümü",
   "list.search": "Ara (not veya kategori adı)",
   "list.searchPlaceholder": "ör. market",
-  "list.emptyRange": "Bu aralıkta harcama yok.",
+  "list.welcomeTitle": "Burada henüz kayıt yok",
+  "list.welcomeBody":
+    "İlk harcamanı ekleyerek başlayabilirsin. Tarih aralığını genişleterek bu pencerede görünen geçmişe de bakabilirsin.",
+  "list.welcomeCta": "Harcama ekle",
   "list.emptyFilter": "Filtreye uyan harcama yok.",
   "list.categoryFallback": "Kategori",
   "list.edit": "Düzenle",
@@ -98,7 +102,8 @@ const en: Record<keyof typeof tr, string> = {
     "Off: per day by category. On: one total bar per day.",
   "charts.loading": "Loading chart…",
 
-  "chart.noData": "No data for charts.",
+  "chart.noData":
+    "Nothing to chart in this range yet. Add an expense from the Add tab or adjust your dates.",
   "chart.pieEmpty": "No category split in this range.",
   "chart.pieHelp":
     "Slices are category totals (no separate “total” slice). Tap legend to pin highlight.",
@@ -114,7 +119,10 @@ const en: Record<keyof typeof tr, string> = {
   "list.all": "All",
   "list.search": "Search (note or category name)",
   "list.searchPlaceholder": "e.g. groceries",
-  "list.emptyRange": "No expenses in this range.",
+  "list.welcomeTitle": "No entries yet",
+  "list.welcomeBody":
+    "Add your first expense to get started—or widen the date range to see more history in this window.",
+  "list.welcomeCta": "Add an expense",
   "list.emptyFilter": "Nothing matches the filter.",
   "list.categoryFallback": "Category",
   "list.edit": "Edit",
