@@ -17,6 +17,8 @@ type Ctx = {
   locale: Locale;
   setLocale: (l: Locale) => void;
   t: (key: MessageKey) => string;
+  /** Localized category label by stable API `slug`; falls back to `apiName` (English from API). */
+  tCategory: (slug: string | undefined, apiName: string) => string;
 };
 
 const I18nContext = createContext<Ctx | null>(null);
@@ -53,9 +55,20 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     [locale],
   );
 
+  const tCategory = useCallback(
+    (slug: string | undefined, apiName: string) => {
+      if (!slug) return apiName;
+      const key = `category.${slug}` as MessageKey;
+      const pack = messages[locale];
+      const v = pack[key as keyof typeof pack];
+      return typeof v === "string" && v.length > 0 ? v : apiName;
+    },
+    [locale],
+  );
+
   const value = useMemo(
-    () => ({ locale, setLocale, t }),
-    [locale, setLocale, t],
+    () => ({ locale, setLocale, t, tCategory }),
+    [locale, setLocale, t, tCategory],
   );
 
   return (

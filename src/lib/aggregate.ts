@@ -1,6 +1,6 @@
 import type { Category, Expense } from "./types";
 
-/** Recharts `dataKey` — kategori çubukları */
+/** Recharts bar `dataKey` for a category series. */
 export function chartCategoryKey(categoryId: number): string {
   return `c_${categoryId}`;
 }
@@ -8,13 +8,13 @@ export function chartCategoryKey(categoryId: number): string {
 export type DayCategoryRow = {
   key: string;
   label: string;
-  /** Günün tüm kategorilerdeki toplamı (ayrı çubuk) */
+  /** Sum across categories for that day (separate bar when enabled). */
   total: number;
 } & Record<string, number>;
 
 /**
- * Her gün için: tüm kategorilerde tutar (yoksa 0) + `total` alanı.
- * `categories` API sırası / sortOrder ile gelmeli (grafik ve lejant aynı renk sırası).
+ * Per day: amount per category (0 if none) plus `total`.
+ * `categories` should follow API sortOrder so chart and legend share the same color order.
  */
 export function aggregateByDayAndCategory(
   expenses: Expense[],
@@ -64,7 +64,7 @@ function formatDayLabel(key: string): string {
   return `${day}.${m}`;
 }
 
-/** Pasta: aralıktaki harcamaların kategori toplamları (yalnızca tutarı pozitif olanlar). */
+/** Pie chart: category totals in range (only slices with positive amount). */
 export type PieSlice = {
   categoryId: number;
   name: string;

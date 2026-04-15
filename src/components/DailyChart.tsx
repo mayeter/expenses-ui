@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -64,18 +64,6 @@ function togglePinned(prev: PinnedKey, key: string): PinnedKey {
   return prev === key ? null : key;
 }
 
-function categoryLabel(
-  categories: Category[],
-  dataKey: string,
-  totalLabel: string,
-): string {
-  if (!dataKey) return "";
-  if (dataKey === TOTAL_KEY) return totalLabel;
-  const id = Number(dataKey.replace(/^c_/, ""));
-  if (!Number.isFinite(id)) return dataKey;
-  return categories.find((c) => c.id === id)?.name ?? dataKey;
-}
-
 export function DailyChart({
   variant,
   barTotalsOnly,
@@ -83,7 +71,7 @@ export function DailyChart({
   pieData,
   categories,
 }: Props) {
-  const { t, locale } = useI18n();
+  const { t, tCategory, locale } = useI18n();
   const [pinned, setPinned] = useState<PinnedKey>(null);
 
   useEffect(() => {
@@ -105,6 +93,18 @@ export function DailyChart({
     });
     return m;
   }, [sortedCats]);
+
+  const nameFromChartDataKey = useCallback(
+    (dataKey: string) => {
+      if (!dataKey) return "";
+      if (dataKey === TOTAL_KEY) return t("chart.totalSeries");
+      const id = Number(dataKey.replace(/^c_/, ""));
+      if (!Number.isFinite(id)) return dataKey;
+      const cat = sortedCats.find((x) => x.id === id);
+      return cat ? tCategory(cat.slug, cat.name) : dataKey;
+    },
+    [sortedCats, t, tCategory],
+  );
 
   if (sortedCats.length === 0) {
     return (
@@ -197,7 +197,12 @@ export function DailyChart({
                   style={{ backgroundColor: fill }}
                   aria-hidden
                 />
-                <span className="truncate">{p.name}</span>
+                <span className="truncate">
+                  {tCategory(
+                    categories.find((c) => c.id === p.categoryId)?.slug,
+                    p.name,
+                  )}
+                </span>
               </button>
             );
           })}
@@ -249,11 +254,7 @@ export function DailyChart({
               }}
               formatter={(value: number | string, name: string | number) => [
                 formatTry(Number(value), locale),
-                categoryLabel(
-                  sortedCats,
-                  String(name ?? ""),
-                  t("chart.totalSeries"),
-                ),
+                nameFromChartDataKey(String(name ?? "")),
               ]}
             />
             {barTotalsOnly ? (
@@ -324,7 +325,7 @@ export function DailyChart({
                   style={{ backgroundColor: fill }}
                   aria-hidden
                 />
-                <span className="truncate">{c.name}</span>
+                <span className="truncate">{tCategory(c.slug, c.name)}</span>
               </button>
             );
           })}

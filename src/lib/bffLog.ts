@@ -1,9 +1,9 @@
-/** Vercel / sunucu loglarında grep için sabit kaynak etiketi */
+/** Stable `src` field for grep in Vercel / server logs. */
 const SRC = "expenses-bff";
 
 export type BffLogLevel = "info" | "warn" | "error";
 
-/** `BFF_LOG=0` ile tüm BFF loglarını kapat (ör. gürültülü test). */
+/** Set `BFF_LOG=0` to silence BFF logs (e.g. noisy tests). */
 export function bffLog(
   level: BffLogLevel,
   event: string,
@@ -24,7 +24,7 @@ export function bffLog(
   else console.log(line);
 }
 
-/** Clerk `userId` tam metnini loga basmadan korelasyon için kısaltır. */
+/** Shorten Clerk `userId` for logs without printing the full value. */
 export function clerkIdPreview(id: string): string {
   const s = id.trim();
   if (s.length <= 22) return s;

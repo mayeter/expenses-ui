@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-/** Telefondan `http://<LAN-IP>:3000` ile deneme; hostname(ler) virgülle. */
+/** Optional LAN hostnames (comma-separated) for `next dev` over http://<IP>:3000. */
 const extraDevOrigins =
   process.env.DEV_LAN_HOSTNAME?.split(",")
     .map((s) => s.trim().toLowerCase())

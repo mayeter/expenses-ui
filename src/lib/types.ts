@@ -1,3 +1,11 @@
+/** User-owned expense list row from API (`expense_lists`). */
+export type ExpenseListSummary = {
+  id: number;
+  name: string;
+  isFavorite: boolean;
+  createdAt: string;
+};
+
 export type Category = {
   id: number;
   name: string;

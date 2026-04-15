@@ -26,7 +26,7 @@ export function ExpenseEditDialog({
   onClose,
   onSave,
 }: Props) {
-  const { t } = useI18n();
+  const { t, tCategory } = useI18n();
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState(0);
   const [note, setNote] = useState("");
@@ -138,7 +138,7 @@ export function ExpenseEditDialog({
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {tCategory(c.slug, c.name)}
                 </option>
               ))}
             </select>

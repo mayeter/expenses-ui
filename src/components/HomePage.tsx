@@ -1,7 +1,8 @@
 "use client";
 
-import { UserButton, useUser } from "@clerk/nextjs";
+import { UserButton, useAuth, useUser } from "@clerk/nextjs";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   createExpense as apiCreate,
@@ -34,11 +35,16 @@ const ChartLazy = dynamic(
 
 type Tab = "add" | "chart" | "list";
 
-export function HomePage() {
-  const { t } = useI18n();
-  const { user, isLoaded } = useUser();
+type HomePageProps = {
+  listId: number;
+};
+
+export function HomePage({ listId }: HomePageProps) {
+  const { t, tCategory } = useI18n();
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  const { user, isLoaded: userLoaded } = useUser();
   const profileLabel = useMemo((): { text: string; title: string } | null => {
-    if (!isLoaded || !user) return null;
+    if (!userLoaded || !user) return null;
     const first = user.firstName?.trim();
     const last = user.lastName?.trim();
     const fromNames = [first, last].filter((p): p is string => Boolean(p)).join(" ");
@@ -56,7 +62,7 @@ export function HomePage() {
       return { text, title: email };
     }
     return null;
-  }, [isLoaded, user]);
+  }, [userLoaded, user]);
   const [tab, setTab] = useState<Tab>("add");
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -74,7 +80,7 @@ export function HomePage() {
     try {
       const [cats, ex] = await Promise.all([
         fetchCategories(),
-        fetchExpenses(from, to),
+        fetchExpenses(listId, from, to),
       ]);
       setCategories(cats);
       setExpenses(ex);
@@ -83,11 +89,12 @@ export function HomePage() {
     } finally {
       setLoading(false);
     }
-  }, [from, to]);
+  }, [from, to, listId, t]);
 
   useEffect(() => {
+    if (!authLoaded || !isSignedIn) return;
     void loadAll();
-  }, [loadAll]);
+  }, [authLoaded, isSignedIn, loadAll]);
 
   const chartData = useMemo(
     () => aggregateByDayAndCategory(expenses, categories),
@@ -110,20 +117,24 @@ export function HomePage() {
       }
       if (q) {
         const inNote = (e.note ?? "").toLowerCase().includes(q);
-        const inCat = (e.category?.name ?? "").toLowerCase().includes(q);
+        const catLabel = tCategory(
+          e.category?.slug,
+          e.category?.name ?? "",
+        ).toLowerCase();
+        const inCat = catLabel.includes(q);
         if (!inNote && !inCat) return false;
       }
       return true;
     });
-  }, [expenses, listCategoryId, listQuery]);
+  }, [expenses, listCategoryId, listQuery, tCategory]);
 
-  async function handleCreate(body: Parameters<typeof apiCreate>[0]) {
-    await apiCreate(body);
+  async function handleCreate(body: Parameters<typeof apiCreate>[1]) {
+    await apiCreate(listId, body);
     await loadAll();
   }
 
   async function handleDelete(id: number) {
-    await apiDelete(id);
+    await apiDelete(listId, id);
     await loadAll();
   }
 
@@ -136,7 +147,7 @@ export function HomePage() {
       occurredAt: string;
     },
   ) {
-    await apiUpdate(id, body);
+    await apiUpdate(listId, id, body);
     await loadAll();
   }
 
@@ -146,10 +157,41 @@ export function HomePage() {
     setTo(r.to);
   }
 
+  if (!authLoaded) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center gap-4 px-4 py-24">
+        <div
+          className="h-9 w-9 shrink-0 animate-spin rounded-full border-2 border-slate-600 border-t-accent"
+          aria-hidden
+        />
+        <p className="text-center text-sm text-slate-500">{t("lists.sessionLoading")}</p>
+      </div>
+    );
+  }
+
+  if (!isSignedIn) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-4">
+        <Link
+          href="/sign-in"
+          className="rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-surface hover:brightness-110"
+        >
+          {t("lists.signInCta")}
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 pb-28 pt-4">
       <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
+          <Link
+            href="/lists?manage=1"
+            className="mb-2 inline-block text-sm font-medium text-accent hover:underline"
+          >
+            {t("lists.backToLists")}
+          </Link>
           <h1 className="text-2xl font-bold tracking-tight text-slate-50">
             {t("app.title")}
           </h1>

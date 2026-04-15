@@ -74,8 +74,8 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
     });
   }
 
-  // Tüm gövdeyi belleğe al: akış + upstream Content-Length birlikte kullanılırsa
-  // (gzip açılmış gövde vs. eski başlık) istemci yanıtı kesip JSON.parse hatasına yol açabiliyor.
+  // Buffer full body: piping the stream while forwarding upstream Content-Length can truncate
+  // the client body (decoded gzip vs old header) and break JSON.parse.
   const skipBody =
     req.method === "HEAD" ||
     upstream.status === 204 ||

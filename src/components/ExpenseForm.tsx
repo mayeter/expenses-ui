@@ -17,7 +17,7 @@ type Props = {
 };
 
 export function ExpenseForm({ categories, onCreated, createExpense }: Props) {
-  const { t } = useI18n();
+  const { t, tCategory } = useI18n();
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState<number>(
     categories[0]?.id ?? 0,
@@ -102,7 +102,7 @@ export function ExpenseForm({ categories, onCreated, createExpense }: Props) {
           ) : (
             categories.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {tCategory(c.slug, c.name)}
               </option>
             ))
           )}

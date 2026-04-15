@@ -20,7 +20,7 @@ export function ExpenseList({
   onDelete,
   onGoToAdd,
 }: Props) {
-  const { t, locale } = useI18n();
+  const { t, tCategory, locale } = useI18n();
 
   if (allCount === 0) {
     return (
@@ -64,7 +64,10 @@ export function ExpenseList({
               {formatTry(e.amount, locale)}
             </p>
             <p className="text-sm text-slate-400">
-              {e.category?.name ?? t("list.categoryFallback")} ·{" "}
+              {e.category
+                ? tCategory(e.category.slug, e.category.name)
+                : t("list.categoryFallback")}{" "}
+              ·{" "}
               {formatDateTime(e.occurredAt, locale)}
             </p>
             {e.note ? (

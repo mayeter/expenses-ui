@@ -1,4 +1,4 @@
-import type { Category, Expense } from "./types";
+import type { Category, Expense, ExpenseListSummary } from "./types";
 
 function baseUrl(): string {
   const proxy = process.env.NEXT_PUBLIC_API_PROXY_BASE?.replace(/\/$/, "");
@@ -8,7 +8,7 @@ function baseUrl(): string {
   return "/api/v1";
 }
 
-/** Go kökü (http...) ise /api/ önekini ekler; BFF (/api/v1) ise sadece resource yolunu ekler. */
+/** With Go root (http...), prefix `/api/`; with BFF base `/api/v1`, append the resource path only. */
 function apiPath(resourcePath: string): string {
   const base = baseUrl();
   const path = resourcePath.replace(/^\//, "");
@@ -29,24 +29,68 @@ async function handle<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export async function fetchExpenseLists(
+  scope: "mine" | "shared" = "mine",
+): Promise<ExpenseListSummary[]> {
+  const q = new URLSearchParams({ scope });
+  const res = await fetch(`${apiPath("lists")}?${q}`);
+  return handle<ExpenseListSummary[]>(res);
+}
+
+export async function createExpenseList(body: {
+  name: string;
+  isFavorite?: boolean;
+}): Promise<ExpenseListSummary> {
+  const res = await fetch(apiPath("lists"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return handle<ExpenseListSummary>(res);
+}
+
+export async function updateExpenseList(
+  id: number,
+  body: { name?: string; isFavorite?: boolean },
+): Promise<ExpenseListSummary> {
+  const res = await fetch(apiPath(`lists/${id}`), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return handle<ExpenseListSummary>(res);
+}
+
+export async function deleteExpenseList(id: number): Promise<void> {
+  const res = await fetch(apiPath(`lists/${id}`), { method: "DELETE" });
+  await handle<void>(res);
+}
+
 export async function fetchCategories(): Promise<Category[]> {
   const res = await fetch(apiPath("categories"));
   return handle<Category[]>(res);
 }
 
-export async function fetchExpenses(from: string, to: string): Promise<Expense[]> {
+export async function fetchExpenses(
+  listId: number,
+  from: string,
+  to: string,
+): Promise<Expense[]> {
   const q = new URLSearchParams({ from, to });
-  const res = await fetch(`${apiPath("expenses")}?${q}`);
+  const res = await fetch(`${apiPath(`lists/${listId}/expenses`)}?${q}`);
   return handle<Expense[]>(res);
 }
 
-export async function createExpense(body: {
-  amount: number;
-  categoryId: number;
-  note?: string;
-  occurredAt?: string;
-}): Promise<Expense> {
-  const res = await fetch(apiPath("expenses"), {
+export async function createExpense(
+  listId: number,
+  body: {
+    amount: number;
+    categoryId: number;
+    note?: string;
+    occurredAt?: string;
+  },
+): Promise<Expense> {
+  const res = await fetch(apiPath(`lists/${listId}/expenses`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -55,6 +99,7 @@ export async function createExpense(body: {
 }
 
 export async function updateExpense(
+  listId: number,
   id: number,
   body: {
     amount?: number;
@@ -63,7 +108,7 @@ export async function updateExpense(
     occurredAt?: string;
   },
 ): Promise<Expense> {
-  const res = await fetch(apiPath(`expenses/${id}`), {
+  const res = await fetch(apiPath(`lists/${listId}/expenses/${id}`), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -71,7 +116,9 @@ export async function updateExpense(
   return handle<Expense>(res);
 }
 
-export async function deleteExpense(id: number): Promise<void> {
-  const res = await fetch(apiPath(`expenses/${id}`), { method: "DELETE" });
+export async function deleteExpense(listId: number, id: number): Promise<void> {
+  const res = await fetch(apiPath(`lists/${listId}/expenses/${id}`), {
+    method: "DELETE",
+  });
   await handle<void>(res);
 }
