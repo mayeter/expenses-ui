@@ -6,6 +6,7 @@ import type { Category } from "@/lib/types";
 import { toYMD } from "@/lib/dates";
 
 type Props = {
+  currency?: string;
   categories: Category[];
   onCreated: () => void;
   createExpense: (body: {
@@ -16,7 +17,7 @@ type Props = {
   }) => Promise<void>;
 };
 
-export function ExpenseForm({ categories, onCreated, createExpense }: Props) {
+export function ExpenseForm({ currency = "TRY", categories, onCreated, createExpense }: Props) {
   const { t, tCategory } = useI18n();
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState<number>(
@@ -70,7 +71,7 @@ export function ExpenseForm({ categories, onCreated, createExpense }: Props) {
         </p>
       )}
       <label className="flex flex-col gap-1 text-sm text-slate-300">
-        {t("form.amount")}
+        {t("form.amount")} ({currency})
         <input
           type="text"
           inputMode="decimal"

@@ -17,7 +17,7 @@ import type { DayCategoryRow, PieSlice } from "@/lib/aggregate";
 import { chartCategoryKey } from "@/lib/aggregate";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Category } from "@/lib/types";
-import { formatTry } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 
 const TOTAL_KEY = "total";
 
@@ -39,6 +39,7 @@ const TOTAL_COLOR = "#f59e0b";
 export type ChartVariant = "bar" | "pie";
 
 type Props = {
+  currency: string;
   variant: ChartVariant;
   /** Çubuk: false = günlük kategori çubukları; true = günlük tek toplam çubuğu */
   barTotalsOnly: boolean;
@@ -65,6 +66,7 @@ function togglePinned(prev: PinnedKey, key: string): PinnedKey {
 }
 
 export function DailyChart({
+  currency,
   variant,
   barTotalsOnly,
   barData,
@@ -160,7 +162,7 @@ export function DailyChart({
                   const v = Number(value);
                   const pct = pieSum > 0 ? ((v / pieSum) * 100).toFixed(1) : "0";
                   return [
-                    `${formatTry(v, locale)} (${pct}%)`,
+                    `${formatMoney(v, currency, locale)} (${pct}%)`,
                     t("chart.tooltipAmount"),
                   ];
                 }}
@@ -253,7 +255,7 @@ export function DailyChart({
                 return row?.key ?? "";
               }}
               formatter={(value: number | string, name: string | number) => [
-                formatTry(Number(value), locale),
+                formatMoney(Number(value), currency, locale),
                 nameFromChartDataKey(String(name ?? "")),
               ]}
             />

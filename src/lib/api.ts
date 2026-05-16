@@ -1,4 +1,4 @@
-import type { Category, Expense, ExpenseListSummary } from "./types";
+import type { Category, Expense, ExpenseListSummary, ListCurrency } from "./types";
 
 function baseUrl(): string {
   const proxy = process.env.NEXT_PUBLIC_API_PROXY_BASE?.replace(/\/$/, "");
@@ -37,8 +37,14 @@ export async function fetchExpenseLists(
   return handle<ExpenseListSummary[]>(res);
 }
 
+export async function fetchExpenseList(id: number): Promise<ExpenseListSummary> {
+  const res = await fetch(apiPath(`lists/${id}`));
+  return handle<ExpenseListSummary>(res);
+}
+
 export async function createExpenseList(body: {
   name: string;
+  currency?: ListCurrency;
   isFavorite?: boolean;
 }): Promise<ExpenseListSummary> {
   const res = await fetch(apiPath("lists"), {
@@ -51,7 +57,7 @@ export async function createExpenseList(body: {
 
 export async function updateExpenseList(
   id: number,
-  body: { name?: string; isFavorite?: boolean },
+  body: { name?: string; currency?: ListCurrency; isFavorite?: boolean },
 ): Promise<ExpenseListSummary> {
   const res = await fetch(apiPath(`lists/${id}`), {
     method: "PATCH",
@@ -66,9 +72,44 @@ export async function deleteExpenseList(id: number): Promise<void> {
   await handle<void>(res);
 }
 
-export async function fetchCategories(): Promise<Category[]> {
-  const res = await fetch(apiPath("categories"));
+export async function fetchListCategories(listId: number): Promise<Category[]> {
+  const res = await fetch(apiPath(`lists/${listId}/categories`));
   return handle<Category[]>(res);
+}
+
+export async function createListCategory(
+  listId: number,
+  body: { name: string },
+): Promise<Category> {
+  const res = await fetch(apiPath(`lists/${listId}/categories`), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return handle<Category>(res);
+}
+
+export async function updateListCategory(
+  listId: number,
+  categoryId: number,
+  body: { name: string },
+): Promise<Category> {
+  const res = await fetch(apiPath(`lists/${listId}/categories/${categoryId}`), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return handle<Category>(res);
+}
+
+export async function deleteListCategory(
+  listId: number,
+  categoryId: number,
+): Promise<void> {
+  const res = await fetch(apiPath(`lists/${listId}/categories/${categoryId}`), {
+    method: "DELETE",
+  });
+  await handle<void>(res);
 }
 
 export async function fetchExpenses(

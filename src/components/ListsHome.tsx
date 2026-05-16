@@ -11,7 +11,7 @@ import {
   updateExpenseList,
 } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import type { ExpenseListSummary } from "@/lib/types";
+import type { ExpenseListSummary, ListCurrency } from "@/lib/types";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 function ListsShell({ message }: { message: string }) {
@@ -44,6 +44,7 @@ function ListsHomeContent() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
+  const [newCurrency, setNewCurrency] = useState<ListCurrency>("TRY");
 
   const load = useCallback(async () => {
     setErr(null);
@@ -83,7 +84,7 @@ function ListsHomeContent() {
     e.preventDefault();
     const name = newName.trim();
     if (!name) return;
-    await createExpenseList({ name, isFavorite: false });
+    await createExpenseList({ name, currency: newCurrency, isFavorite: false });
     setNewName("");
     await load();
   }
@@ -172,19 +173,32 @@ function ListsHomeContent() {
         </div>
       ) : (
         <>
-          <form onSubmit={onCreate} className="mb-4 flex flex-col gap-2 sm:flex-row">
+          <form onSubmit={onCreate} className="mb-4 flex flex-col gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder={t("lists.newPlaceholder")}
               className="min-h-touch flex-1 rounded-xl border border-slate-600 bg-surface px-3 text-sm text-slate-100 placeholder:text-slate-500"
             />
+            <select
+              value={newCurrency}
+              onChange={(e) => setNewCurrency(e.target.value as ListCurrency)}
+              className="min-h-touch rounded-xl border border-slate-600 bg-surface px-3 text-sm text-slate-100 sm:w-36"
+              aria-label={t("lists.currency")}
+            >
+              <option value="TRY">{t("lists.currencyTRY")}</option>
+              <option value="USD">{t("lists.currencyUSD")}</option>
+              <option value="EUR">{t("lists.currencyEUR")}</option>
+              <option value="GBP">{t("lists.currencyGBP")}</option>
+            </select>
             <button
               type="submit"
-              className="min-h-touch rounded-xl bg-accent px-4 text-sm font-semibold text-surface hover:brightness-110"
+              className="min-h-touch rounded-xl bg-accent px-4 text-sm font-semibold text-surface hover:brightness-110 sm:w-auto"
             >
               {t("lists.create")}
             </button>
+            </div>
           </form>
           <ul className="flex flex-col gap-2">
             {lists.map((lst) => (
@@ -202,6 +216,7 @@ function ListsHomeContent() {
                 </button>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-slate-100">{lst.name}</p>
+                  <p className="text-xs text-slate-500">{lst.currency || "TRY"}</p>
                 </div>
                 <Link
                   href={`/list/${lst.id}`}

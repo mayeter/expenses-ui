@@ -2,9 +2,10 @@
 
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Expense } from "@/lib/types";
-import { formatDateTime, formatTry } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 
 type Props = {
+  currency: string;
   expenses: Expense[];
   allCount: number;
   onEdit: (e: Expense) => void;
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function ExpenseList({
+  currency,
   expenses,
   allCount,
   onEdit,
@@ -61,11 +63,13 @@ export function ExpenseList({
         >
           <div className="min-w-0 flex-1">
             <p className="font-medium text-slate-100">
-              {formatTry(e.amount, locale)}
+              {formatMoney(e.amount, currency, locale)}
             </p>
             <p className="text-sm text-slate-400">
               {e.category
-                ? tCategory(e.category.slug, e.category.name)
+                ? e.category.deleted
+                  ? `${tCategory(e.category.slug, e.category.name)} (${t("category.deleted")})`
+                  : tCategory(e.category.slug, e.category.name)
                 : t("list.categoryFallback")}{" "}
               ·{" "}
               {formatDateTime(e.occurredAt, locale)}

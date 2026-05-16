@@ -2,7 +2,7 @@ export type Locale = "tr" | "en";
 
 const tr = {
   "app.title": "Harcamalar",
-  "app.subtitle": "TL · tek liste (MVP)",
+  "app.subtitle": "harcama takibi",
   "lang.tr": "TR",
   "lang.en": "EN",
   "lang.switch": "Dil",
@@ -26,6 +26,22 @@ const tr = {
   "lists.sharedHint": "Paylaşım bir sonraki sürümde. Şimdilik burada liste görünmez.",
   "lists.newPlaceholder": "Yeni liste adı",
   "lists.create": "Liste oluştur",
+  "lists.currency": "Para birimi",
+  "lists.currencyTRY": "TRY (₺)",
+  "lists.currencyUSD": "USD ($)",
+  "lists.currencyEUR": "EUR (€)",
+  "lists.currencyGBP": "GBP (£)",
+
+  "categories.title": "Kategoriler",
+  "categories.loading": "Kategoriler yükleniyor…",
+  "categories.newPlaceholder": "Yeni kategori adı",
+  "categories.add": "Kategori ekle",
+  "categories.rename": "Yeniden adlandır",
+  "categories.save": "Kaydet",
+  "categories.deleteConfirm": "Bu kategoriyi silmek istediğine emin misin? Eski harcamalar kayıtlı kalır; silinen kategori olarak görünür.",
+
+  "category.deleted": "silindi",
+
   "lists.open": "Aç",
   "lists.delete": "Sil",
   "lists.deleteConfirm": "Bu listeyi ve içindeki tüm harcamaları silmek istediğine emin misin?",
@@ -102,7 +118,7 @@ const tr = {
 
 const en: Record<keyof typeof tr, string> = {
   "app.title": "Expenses",
-  "app.subtitle": "TRY · single list (MVP)",
+  "app.subtitle": "expense tracking",
   "lang.tr": "TR",
   "lang.en": "EN",
   "lang.switch": "Language",
@@ -126,6 +142,21 @@ const en: Record<keyof typeof tr, string> = {
   "lists.sharedHint": "Sharing comes in a later release. Nothing to show here yet.",
   "lists.newPlaceholder": "New list name",
   "lists.create": "Create list",
+  "lists.currency": "Currency",
+  "lists.currencyTRY": "TRY (₺)",
+  "lists.currencyUSD": "USD ($)",
+  "lists.currencyEUR": "EUR (€)",
+  "lists.currencyGBP": "GBP (£)",
+
+  "categories.title": "Categories",
+  "categories.loading": "Loading categories…",
+  "categories.newPlaceholder": "New category name",
+  "categories.add": "Add category",
+  "categories.rename": "Rename",
+  "categories.save": "Save",
+  "categories.deleteConfirm": "Delete this category? Past expenses stay linked and show as a removed category.",
+
+  "category.deleted": "removed",
   "lists.open": "Open",
   "lists.delete": "Delete",
   "lists.deleteConfirm": "Delete this list and all expenses inside it?",
@@ -181,7 +212,7 @@ const en: Record<keyof typeof tr, string> = {
   "list.delete": "Delete",
 
   "form.newTitle": "New expense",
-  "form.amount": "Amount (TRY)",
+  "form.amount": "Amount",
   "form.date": "Date",
   "form.category": "Category",
   "form.noCategory": "No categories",

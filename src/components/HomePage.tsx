@@ -7,7 +7,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   createExpense as apiCreate,
   deleteExpense as apiDelete,
-  fetchCategories,
+  fetchExpenseList,
+  fetchListCategories,
   fetchExpenses,
   updateExpense as apiUpdate,
 } from "@/lib/api";
@@ -20,6 +21,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import type { Category, Expense } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { ChartLoading } from "./ChartLoading";
+import { ListCategoriesEditor } from "./ListCategoriesEditor";
 import { ExpenseEditDialog } from "./ExpenseEditDialog";
 import { ExpenseForm } from "./ExpenseForm";
 import { ExpenseList } from "./ExpenseList";
@@ -64,6 +66,7 @@ export function HomePage({ listId }: HomePageProps) {
     return null;
   }, [userLoaded, user]);
   const [tab, setTab] = useState<Tab>("add");
+  const [listCurrency, setListCurrency] = useState("TRY");
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [from, setFrom] = useState(() => rollingRange(30).from);
@@ -78,10 +81,12 @@ export function HomePage({ listId }: HomePageProps) {
     setError(null);
     setLoading(true);
     try {
-      const [cats, ex] = await Promise.all([
-        fetchCategories(),
+      const [list, cats, ex] = await Promise.all([
+        fetchExpenseList(listId),
+        fetchListCategories(listId),
         fetchExpenses(listId, from, to),
       ]);
+      setListCurrency(list.currency || "TRY");
       setCategories(cats);
       setExpenses(ex);
     } catch (e) {
@@ -195,7 +200,9 @@ export function HomePage({ listId }: HomePageProps) {
           <h1 className="text-2xl font-bold tracking-tight text-slate-50">
             {t("app.title")}
           </h1>
-          <p className="text-sm text-slate-400">{t("app.subtitle")}</p>
+          <p className="text-sm text-slate-400">
+            {listCurrency} · {t("app.subtitle")}
+          </p>
         </div>
         <div className="flex flex-row items-center justify-end gap-3 sm:flex-col sm:items-end">
           <div className="flex max-w-[min(100%,18rem)] flex-row items-center justify-end gap-2 sm:max-w-none">
@@ -280,9 +287,12 @@ export function HomePage({ listId }: HomePageProps) {
         </button>
       </section>
 
+      <ListCategoriesEditor listId={listId} />
+
       <div className="flex-1">
         {tab === "add" ? (
           <ExpenseForm
+            currency={listCurrency}
             categories={categories}
             onCreated={() => setTab("list")}
             createExpense={handleCreate}
@@ -345,6 +355,7 @@ export function HomePage({ listId }: HomePageProps) {
               </div>
             ) : null}
             <ChartLazy
+              currency={listCurrency}
               variant={chartVariant}
               barTotalsOnly={barTotalsOnly}
               barData={chartData}
@@ -390,6 +401,7 @@ export function HomePage({ listId }: HomePageProps) {
               </label>
             </div>
             <ExpenseList
+              currency={listCurrency}
               expenses={listFiltered}
               allCount={expenses.length}
               onEdit={setEditing}
