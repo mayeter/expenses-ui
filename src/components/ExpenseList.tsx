@@ -7,6 +7,8 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 type Props = {
   currency: string;
   expenses: Expense[];
+  canModifyExpense?: (e: Expense) => boolean;
+  showAddedBy?: boolean;
   allCount: number;
   onEdit: (e: Expense) => void;
   onDelete: (id: number) => Promise<void>;
@@ -17,6 +19,8 @@ type Props = {
 export function ExpenseList({
   currency,
   expenses,
+  canModifyExpense,
+  showAddedBy = false,
   allCount,
   onEdit,
   onDelete,
@@ -73,11 +77,18 @@ export function ExpenseList({
                 : t("list.categoryFallback")}{" "}
               ·{" "}
               {formatDateTime(e.occurredAt, locale)}
+              {showAddedBy ? (
+                <span className="text-slate-500">
+                  {" "}
+                  · {e.addedByMe ? t("sharing.addedByYou") : t("sharing.addedByOther")}
+                </span>
+              ) : null}
             </p>
             {e.note ? (
               <p className="mt-1 text-sm text-slate-300">{e.note}</p>
             ) : null}
           </div>
+          {canModifyExpense?.(e) !== false ? (
           <div className="flex shrink-0 gap-2 sm:flex-col sm:items-stretch">
             <button
               type="button"
@@ -94,6 +105,7 @@ export function ExpenseList({
               {t("list.delete")}
             </button>
           </div>
+          ) : null}
         </li>
       ))}
     </ul>

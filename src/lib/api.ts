@@ -1,4 +1,4 @@
-import type { Category, Expense, ExpenseListSummary, ListCurrency } from "./types";
+import type { Category, Expense, ExpenseListSummary, ListCurrency, ListShare } from "./types";
 
 function baseUrl(): string {
   const proxy = process.env.NEXT_PUBLIC_API_PROXY_BASE?.replace(/\/$/, "");
@@ -159,6 +159,44 @@ export async function updateExpense(
 
 export async function deleteExpense(listId: number, id: number): Promise<void> {
   const res = await fetch(apiPath(`lists/${listId}/expenses/${id}`), {
+    method: "DELETE",
+  });
+  await handle<void>(res);
+}
+
+
+export async function fetchListShares(listId: number): Promise<ListShare[]> {
+  const res = await fetch(apiPath(`lists/${listId}/shares`));
+  return handle<ListShare[]>(res);
+}
+
+export async function createListShare(
+  listId: number,
+  body: { shareeUserId: string; role: "viewer" | "contributor" },
+): Promise<ListShare> {
+  const res = await fetch(apiPath(`lists/${listId}/shares`), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return handle<ListShare>(res);
+}
+
+export async function updateListShare(
+  listId: number,
+  shareId: number,
+  body: { role: "viewer" | "contributor" },
+): Promise<ListShare> {
+  const res = await fetch(apiPath(`lists/${listId}/shares/${shareId}`), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return handle<ListShare>(res);
+}
+
+export async function deleteListShare(listId: number, shareId: number): Promise<void> {
+  const res = await fetch(apiPath(`lists/${listId}/shares/${shareId}`), {
     method: "DELETE",
   });
   await handle<void>(res);

@@ -1,13 +1,25 @@
-/** User-owned expense list row from API (`expense_lists`). */
+/** User-owned expense list row from API. */
 export type ExpenseListSummary = {
   id: number;
   name: string;
   currency: string;
   isFavorite: boolean;
   createdAt: string;
+  role: "owner" | "viewer" | "contributor";
+  canAddExpenses: boolean;
+  canManageList: boolean;
+  canManageCategories: boolean;
+  canManageShares: boolean;
 };
 
 export type ListCurrency = "TRY" | "USD" | "EUR" | "GBP";
+
+export type ListShare = {
+  id: number;
+  listId: number;
+  shareeUserId: string;
+  role: "viewer" | "contributor";
+};
 
 export type Category = {
   id: number;
@@ -27,4 +39,6 @@ export type Expense = {
   note: string;
   occurredAt: string;
   createdAt: string;
+  createdByUserId?: string;
+  addedByMe: boolean;
 };

@@ -67,6 +67,7 @@ export function HomePage({ listId }: HomePageProps) {
   }, [userLoaded, user]);
   const [tab, setTab] = useState<Tab>("add");
   const [listCurrency, setListCurrency] = useState("TRY");
+  const [listMeta, setListMeta] = useState<Awaited<ReturnType<typeof fetchExpenseList>> | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [from, setFrom] = useState(() => rollingRange(30).from);
@@ -87,6 +88,7 @@ export function HomePage({ listId }: HomePageProps) {
         fetchExpenses(listId, from, to),
       ]);
       setListCurrency(list.currency || "TRY");
+      setListMeta(list);
       setCategories(cats);
       setExpenses(ex);
     } catch (e) {
@@ -202,6 +204,13 @@ export function HomePage({ listId }: HomePageProps) {
           </h1>
           <p className="text-sm text-slate-400">
             {listCurrency} · {t("app.subtitle")}
+            {listMeta && listMeta.role !== "owner" ? (
+              <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs text-accent">
+                {listMeta.role === "viewer"
+                  ? t("lists.roleViewer")
+                  : t("lists.roleContributor")}
+              </span>
+            ) : null}
           </p>
         </div>
         <div className="flex flex-row items-center justify-end gap-3 sm:flex-col sm:items-end">
@@ -219,6 +228,12 @@ export function HomePage({ listId }: HomePageProps) {
           <LanguageSwitcher />
         </div>
       </header>
+
+      {listMeta && !listMeta.canAddExpenses ? (
+        <div className="mb-4 rounded-xl border border-slate-600 bg-surface-muted/60 px-4 py-3 text-sm text-slate-300">
+          {t("sharing.readOnlyBanner")}
+        </div>
+      ) : null}
 
       {error ? (
         <div className="mb-4 rounded-xl border border-amber-800 bg-amber-950/50 px-4 py-3 text-sm text-amber-100">
@@ -287,10 +302,10 @@ export function HomePage({ listId }: HomePageProps) {
         </button>
       </section>
 
-      <ListCategoriesEditor listId={listId} />
+      {listMeta?.canManageCategories ? <ListCategoriesEditor listId={listId} /> : null}
 
       <div className="flex-1">
-        {tab === "add" ? (
+        {tab === "add" && listMeta?.canAddExpenses !== false ? (
           <ExpenseForm
             currency={listCurrency}
             categories={categories}
@@ -403,6 +418,10 @@ export function HomePage({ listId }: HomePageProps) {
             <ExpenseList
               currency={listCurrency}
               expenses={listFiltered}
+              canModifyExpense={(e) =>
+                listMeta?.role === "owner" || Boolean(e.addedByMe)
+              }
+              showAddedBy={listMeta?.role !== "owner"}
               allCount={expenses.length}
               onEdit={setEditing}
               onDelete={handleDelete}
@@ -427,7 +446,9 @@ export function HomePage({ listId }: HomePageProps) {
               ["chart", "nav.chart"],
               ["list", "nav.list"],
             ] as const
-          ).map(([id, key]) => (
+          )
+            .filter(([id]) => listMeta?.canAddExpenses !== false || id !== "add")
+            .map(([id, key]) => (
             <button
               key={id}
               type="button"

@@ -13,6 +13,7 @@ import {
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { ExpenseListSummary, ListCurrency } from "@/lib/types";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { ListSharesEditor } from "./ListSharesEditor";
 
 function ListsShell({ message }: { message: string }) {
   return (
@@ -173,6 +174,7 @@ function ListsHomeContent() {
         </div>
       ) : (
         <>
+          {scope === "mine" ? (
           <form onSubmit={onCreate} className="mb-4 flex flex-col gap-2">
             <div className="flex flex-col gap-2 sm:flex-row">
             <input
@@ -200,12 +202,15 @@ function ListsHomeContent() {
             </button>
             </div>
           </form>
+          ) : null}
           <ul className="flex flex-col gap-2">
             {lists.map((lst) => (
               <li
                 key={lst.id}
-                className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-surface-muted p-3"
+                className="flex flex-col gap-2 rounded-2xl border border-slate-700 bg-surface-muted p-3"
               >
+                <div className="flex items-center gap-2">
+                {scope === "mine" ? (
                 <button
                   type="button"
                   onClick={() => void onToggleFavorite(lst)}
@@ -214,9 +219,19 @@ function ListsHomeContent() {
                 >
                   {lst.isFavorite ? "★" : "☆"}
                 </button>
+                ) : (
+                  <span className="shrink-0 w-6" aria-hidden />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-slate-100">{lst.name}</p>
-                  <p className="text-xs text-slate-500">{lst.currency || "TRY"}</p>
+                  <p className="text-xs text-slate-500">
+                    {lst.currency || "TRY"}
+                    {lst.role && lst.role !== "owner" ? (
+                      <span className="ml-2 text-accent">
+                        · {lst.role === "viewer" ? t("lists.roleViewer") : t("lists.roleContributor")}
+                      </span>
+                    ) : null}
+                  </p>
                 </div>
                 <Link
                   href={`/list/${lst.id}`}
@@ -224,6 +239,7 @@ function ListsHomeContent() {
                 >
                   {t("lists.open")}
                 </Link>
+                {scope === "mine" && lst.canManageList !== false ? (
                 <button
                   type="button"
                   onClick={() => void onDelete(lst)}
@@ -231,6 +247,11 @@ function ListsHomeContent() {
                 >
                   {t("lists.delete")}
                 </button>
+                ) : null}
+                </div>
+                {manage && lst.canManageShares ? (
+                  <ListSharesEditor listId={lst.id} />
+                ) : null}
               </li>
             ))}
           </ul>
