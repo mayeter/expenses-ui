@@ -1,25 +1,18 @@
-"use client";
+import type { Metadata } from "next";
+import { Landing } from "@/components/Landing";
 
-import { useLayoutEffect } from "react";
+const title = "Harcamalar: ortak masrafların tek listesi";
+const description =
+  "Ev, tatil veya kişisel masraflarını listelerde topla, email ile paylaş, paranın nereye gittiğini grafikte gör.";
 
-/**
- * Kök `/` yalnızca `/lists`e geçiş için. Sunucu `redirect()` + Clerk sonrası istemci navigasyonu
- * bazen adres çubuğunu `/`da bırakıp boş ekran bırakabiliyor; tam sayfa yönlendirme bunu giderir.
- */
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: { title, description, type: "website", locale: "tr_TR", siteName: "Harcamalar" },
+  twitter: { card: "summary_large_image", title, description },
+};
+
+/** Public landing page; the middleware sends signed-in users straight to `/lists`. */
 export default function RootPage() {
-  useLayoutEffect(() => {
-    const { pathname, search, hash } = window.location;
-    if (pathname === "/" || pathname === "") {
-      window.location.replace(`/lists${search}${hash}`);
-    }
-  }, []);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-surface">
-      <div
-        className="h-9 w-9 shrink-0 animate-spin rounded-full border-2 border-slate-600 border-t-accent"
-        aria-hidden
-      />
-    </div>
-  );
+  return <Landing />;
 }

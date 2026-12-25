@@ -14,6 +14,7 @@ Harcama kaydı, liste, filtreleme, düzenleme ve **çubuk + pasta** grafikleri; 
 
 ## Özellikler (güncel)
 
+- **Anasayfa:** `/` herkese açık tanıtım sayfası (metinler `src/lib/i18n/landing.ts`); oturumu açık kullanıcı `/lists`e yönlenir.
 - Harcama ekleme; **düzenleme** (modal); silme.
 - Liste: **tarih aralığı** (üst bölüm), **kategori** + **metin araması** (not / kategori adı).
 - **Grafikler:** Çubuk / pasta; çubukta **günlük toplam çubuğu** anahtarı (kategori / tek toplam); lejant ile vurgu (pasta: kategori dilimleri, ayrı “toplam dilimi” yok).

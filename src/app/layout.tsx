@@ -35,7 +35,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
+      signInFallbackRedirectUrl="/lists"
+      signUpFallbackRedirectUrl="/lists"
+    >
       <html lang="tr">
         <body className={geist.className}>
           <Providers>{children}</Providers>

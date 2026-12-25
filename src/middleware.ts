@@ -1,24 +1,27 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-const isPublicRoute = createRouteMatcher(["/sign-in(.*)"]);
+const isPublicRoute = createRouteMatcher([
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/opengraph-image(.*)",
+]);
 
 export default clerkMiddleware(async (auth, req) => {
   if (isPublicRoute(req)) {
     return NextResponse.next();
   }
 
-  await auth.protect();
-
-  // Avoid relying on RSC `redirect()` from `/` alone: after Clerk sign-in the URL can stay on `/`
-  // while the client prefetches `/lists`, leaving a blank shell until a full reload.
-  const path = req.nextUrl.pathname;
-  if (path === "/" || path === "") {
+  // `/` is the public landing page; signed-in users go straight to the app.
+  if (req.nextUrl.pathname === "/") {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.next();
     const target = new URL("/lists", req.url);
     target.search = req.nextUrl.search;
     return NextResponse.redirect(target);
   }
 
+  await auth.protect();
   return NextResponse.next();
 });
 
