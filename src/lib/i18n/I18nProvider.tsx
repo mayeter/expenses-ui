@@ -59,9 +59,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     (slug: string | undefined, apiName: string) => {
       if (!slug) return apiName;
       const key = `category.${slug}` as MessageKey;
-      const pack = messages[locale];
-      const v = pack[key as keyof typeof pack];
-      return typeof v === "string" && v.length > 0 ? v : apiName;
+      // Renaming keeps the slug, so only translate while the name is still a built-in one.
+      const isBuiltInName =
+        apiName === messages.en[key] || apiName === messages.tr[key];
+      return isBuiltInName ? messages[locale][key] : apiName;
     },
     [locale],
   );

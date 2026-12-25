@@ -20,9 +20,11 @@ type Props = {
 export function ExpenseForm({ currency = "TRY", categories, onCreated, createExpense }: Props) {
   const { t, tCategory } = useI18n();
   const [amount, setAmount] = useState("");
-  const [categoryId, setCategoryId] = useState<number>(
-    categories[0]?.id ?? 0,
-  );
+  const [pickedCategoryId, setCategoryId] = useState(0);
+  // Categories load after the first render, so fall back to the first one until the user picks.
+  const categoryId = categories.some((c) => c.id === pickedCategoryId)
+    ? pickedCategoryId
+    : (categories[0]?.id ?? 0);
   const [note, setNote] = useState("");
   const [day, setDay] = useState(toYMD(new Date()));
   const [busy, setBusy] = useState(false);

@@ -172,7 +172,7 @@ export async function fetchListShares(listId: number): Promise<ListShare[]> {
 
 export async function createListShare(
   listId: number,
-  body: { shareeUserId: string; role: "viewer" | "contributor" },
+  body: { email: string; role: "viewer" | "contributor" },
 ): Promise<ListShare> {
   const res = await fetch(apiPath(`lists/${listId}/shares`), {
     method: "POST",

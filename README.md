@@ -17,6 +17,8 @@ Harcama kaydı, liste, filtreleme, düzenleme ve **çubuk + pasta** grafikleri; 
 - Harcama ekleme; **düzenleme** (modal); silme.
 - Liste: **tarih aralığı** (üst bölüm), **kategori** + **metin araması** (not / kategori adı).
 - **Grafikler:** Çubuk / pasta; çubukta **günlük toplam çubuğu** anahtarı (kategori / tek toplam); lejant ile vurgu (pasta: kategori dilimleri, ayrı “toplam dilimi” yok).
+- **Listeler:** Ad, para birimi, paylaşım, kategoriler ve silme `/list/:id/settings` (Düzenle) sayfasında.
+- **Paylaşım:** Email ile; BFF adresi Clerk üzerinden kullanıcı kimliğine çevirir (kişinin hesabı olmalı, `CLERK_SECRET_KEY` gerekir).
 - **Dil:** TR / EN — başlıktaki anahtar; `formatTry` / `formatDateTime` locale’e göre (`tr-TR` / `en-US`).
 - **PWA:** `app/manifest.ts`, `public/brand-icon.svg` (veya `public/billing-icon.png` ile manifest/metadata güncellenebilir).
 - **Geliştirme:** İsteğe bağlı `DEV_LAN_HOSTNAME` — `next.config.ts` içinde `allowedDevOrigins` (LAN IP ile `next dev`).

@@ -1,6 +1,6 @@
 "use client";
 
-import { UserButton, useAuth, useUser } from "@clerk/nextjs";
+import { UserButton, useAuth } from "@clerk/nextjs";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -21,7 +21,6 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import type { Category, Expense } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { ChartLoading } from "./ChartLoading";
-import { ListCategoriesEditor } from "./ListCategoriesEditor";
 import { ExpenseEditDialog } from "./ExpenseEditDialog";
 import { ExpenseForm } from "./ExpenseForm";
 import { ExpenseList } from "./ExpenseList";
@@ -44,27 +43,6 @@ type HomePageProps = {
 export function HomePage({ listId }: HomePageProps) {
   const { t, tCategory } = useI18n();
   const { isLoaded: authLoaded, isSignedIn } = useAuth();
-  const { user, isLoaded: userLoaded } = useUser();
-  const profileLabel = useMemo((): { text: string; title: string } | null => {
-    if (!userLoaded || !user) return null;
-    const first = user.firstName?.trim();
-    const last = user.lastName?.trim();
-    const fromNames = [first, last].filter((p): p is string => Boolean(p)).join(" ");
-    if (fromNames) return { text: fromNames, title: fromNames };
-    const full = user.fullName?.trim();
-    if (full) return { text: full, title: full };
-    const uname = user.username?.trim();
-    if (uname) return { text: uname, title: uname };
-    const email =
-      user.primaryEmailAddress?.emailAddress?.trim() ??
-      user.emailAddresses?.[0]?.emailAddress?.trim();
-    if (email) {
-      const at = email.indexOf("@");
-      const text = at > 0 ? email.slice(0, at) : email;
-      return { text, title: email };
-    }
-    return null;
-  }, [userLoaded, user]);
   const [tab, setTab] = useState<Tab>("add");
   const [listCurrency, setListCurrency] = useState("TRY");
   const [listMeta, setListMeta] = useState<Awaited<ReturnType<typeof fetchExpenseList>> | null>(null);
@@ -77,6 +55,10 @@ export function HomePage({ listId }: HomePageProps) {
   const [editing, setEditing] = useState<Expense | null>(null);
   const [listCategoryId, setListCategoryId] = useState<number | "">("");
   const [listQuery, setListQuery] = useState("");
+
+  const canAdd = listMeta?.canAddExpenses !== false;
+  // Read-only members have no "add" tab, so the default tab falls back to the list.
+  const activeTab: Tab = tab === "add" && !canAdd ? "list" : tab;
 
   const loadAll = useCallback(async () => {
     setError(null);
@@ -191,41 +173,43 @@ export function HomePage({ listId }: HomePageProps) {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 pb-28 pt-4">
-      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+      <header className="mb-5">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <Link
             href="/lists?manage=1"
-            className="mb-2 inline-block text-sm font-medium text-accent hover:underline"
+            className="text-sm font-medium text-accent hover:underline"
           >
             {t("lists.backToLists")}
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-50">
-            {t("app.title")}
-          </h1>
-          <p className="text-sm text-slate-400">
-            {listCurrency} · {t("app.subtitle")}
-            {listMeta && listMeta.role !== "owner" ? (
-              <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs text-accent">
-                {listMeta.role === "viewer"
-                  ? t("lists.roleViewer")
-                  : t("lists.roleContributor")}
-              </span>
-            ) : null}
-          </p>
-        </div>
-        <div className="flex flex-row items-center justify-end gap-3 sm:flex-col sm:items-end">
-          <div className="flex max-w-[min(100%,18rem)] flex-row items-center justify-end gap-2 sm:max-w-none">
-            {profileLabel ? (
-              <span
-                className="truncate text-right text-sm font-medium text-slate-200"
-                title={profileLabel.title}
-              >
-                {profileLabel.text}
-              </span>
-            ) : null}
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
             <UserButton />
           </div>
-          <LanguageSwitcher />
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-bold tracking-tight text-slate-50">
+              {listMeta?.name ?? t("app.title")}
+            </h1>
+            <p className="text-sm text-slate-400">
+              {listCurrency}
+              {listMeta && listMeta.role !== "owner" ? (
+                <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs text-accent">
+                  {listMeta.role === "viewer"
+                    ? t("lists.roleViewer")
+                    : t("lists.roleContributor")}
+                </span>
+              ) : null}
+            </p>
+          </div>
+          {listMeta?.canManageList ? (
+            <Link
+              href={`/list/${listId}/settings`}
+              className="flex min-h-touch shrink-0 items-center rounded-xl border border-slate-600 px-4 text-sm font-medium text-slate-200 hover:bg-slate-800"
+            >
+              {t("lists.edit")}
+            </Link>
+          ) : null}
         </div>
       </header>
 
@@ -241,6 +225,7 @@ export function HomePage({ listId }: HomePageProps) {
         </div>
       ) : null}
 
+      {activeTab !== "add" ? (
       <section className="mb-4 rounded-2xl bg-surface-muted/80 p-3">
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
           {t("range.title")}
@@ -301,11 +286,10 @@ export function HomePage({ listId }: HomePageProps) {
           {loading ? t("range.loading") : t("range.refresh")}
         </button>
       </section>
-
-      {listMeta?.canManageCategories ? <ListCategoriesEditor listId={listId} /> : null}
+      ) : null}
 
       <div className="flex-1">
-        {tab === "add" && listMeta?.canAddExpenses !== false ? (
+        {activeTab === "add" ? (
           <ExpenseForm
             currency={listCurrency}
             categories={categories}
@@ -313,7 +297,7 @@ export function HomePage({ listId }: HomePageProps) {
             createExpense={handleCreate}
           />
         ) : null}
-        {tab === "chart" ? (
+        {activeTab === "chart" ? (
           <div>
             <h2 className="mb-3 text-lg font-semibold text-slate-100">
               {t("charts.title")}
@@ -379,7 +363,7 @@ export function HomePage({ listId }: HomePageProps) {
             />
           </div>
         ) : null}
-        {tab === "list" ? (
+        {activeTab === "list" ? (
           <div>
             <h2 className="mb-3 text-lg font-semibold text-slate-100">
               {t("list.title")}
@@ -398,7 +382,7 @@ export function HomePage({ listId }: HomePageProps) {
                   <option value="">{t("list.all")}</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {tCategory(c.slug, c.name)}
                     </option>
                   ))}
                 </select>
@@ -425,7 +409,7 @@ export function HomePage({ listId }: HomePageProps) {
               allCount={expenses.length}
               onEdit={setEditing}
               onDelete={handleDelete}
-              onGoToAdd={() => setTab("add")}
+              onGoToAdd={canAdd ? () => setTab("add") : undefined}
             />
           </div>
         ) : null}
@@ -439,7 +423,7 @@ export function HomePage({ listId }: HomePageProps) {
       />
 
       <nav className="fixed bottom-0 left-0 right-0 border-t border-slate-700 bg-surface-muted/95 pb-safe backdrop-blur supports-[backdrop-filter]:bg-surface-muted/80">
-        <div className="mx-auto grid max-w-lg grid-cols-3 gap-1 px-2 py-2">
+        <div className="mx-auto grid max-w-lg auto-cols-fr grid-flow-col gap-1 px-2 py-2">
           {(
             [
               ["add", "nav.add"],
@@ -447,14 +431,14 @@ export function HomePage({ listId }: HomePageProps) {
               ["list", "nav.list"],
             ] as const
           )
-            .filter(([id]) => listMeta?.canAddExpenses !== false || id !== "add")
+            .filter(([id]) => canAdd || id !== "add")
             .map(([id, key]) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
               className={`min-h-touch rounded-xl text-sm font-medium transition ${
-                tab === id
+                activeTab === id
                   ? "bg-accent text-surface"
                   : "text-slate-300 hover:bg-slate-800"
               }`}

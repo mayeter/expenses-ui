@@ -18,6 +18,8 @@ export type ListShare = {
   id: number;
   listId: number;
   shareeUserId: string;
+  /** Resolved from Clerk by the BFF; missing if the lookup failed or the account is gone. */
+  shareeEmail?: string;
   role: "viewer" | "contributor";
 };
 

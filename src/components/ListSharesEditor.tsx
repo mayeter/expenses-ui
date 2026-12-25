@@ -8,7 +8,17 @@ import {
   updateListShare,
 } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { ListShare } from "@/lib/types";
+
+/** Plain-text error bodies from the shares endpoint. */
+const SHARE_ERRORS: Record<string, MessageKey> = {
+  invalid_email: "sharing.errorInvalidEmail",
+  user_not_found: "sharing.errorUserNotFound",
+  self_share: "sharing.errorSelf",
+  lookup_failed: "sharing.errorLookup",
+  "user already has access": "sharing.errorAlreadyShared",
+};
 
 type Props = {
   listId: number;
@@ -19,7 +29,8 @@ export function ListSharesEditor({ listId }: Props) {
   const [shares, setShares] = useState<ListShare[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
-  const [shareeId, setShareeId] = useState("");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
   const [role, setRole] = useState<"viewer" | "contributor">("contributor");
 
   const load = useCallback(async () => {
@@ -38,31 +49,43 @@ export function ListSharesEditor({ listId }: Props) {
     void load();
   }, [load]);
 
+  /** Runs a change and reloads the list; failures stay visible next to the form. */
+  async function run(change: () => Promise<unknown>) {
+    setErr(null);
+    setBusy(true);
+    try {
+      await change();
+      await load();
+    } catch (e) {
+      const code = e instanceof Error ? e.message : "";
+      setErr(t(SHARE_ERRORS[code] ?? "errors.saveFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function onAdd(e: React.FormEvent) {
     e.preventDefault();
-    const id = shareeId.trim();
-    if (!id) return;
-    await createListShare(listId, { shareeUserId: id, role });
-    setShareeId("");
-    await load();
+    const value = email.trim();
+    if (!value) return;
+    await run(async () => {
+      await createListShare(listId, { email: value, role });
+      setEmail("");
+    });
   }
 
   async function onRoleChange(share: ListShare, newRole: "viewer" | "contributor") {
-    await updateListShare(listId, share.id, { role: newRole });
-    await load();
+    await run(() => updateListShare(listId, share.id, { role: newRole }));
   }
 
   async function onRemove(share: ListShare) {
     if (!confirm(t("sharing.revokeConfirm"))) return;
-    await deleteListShare(listId, share.id);
-    await load();
+    await run(() => deleteListShare(listId, share.id));
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-slate-600/80 bg-surface/60 p-3">
-      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
-        {t("sharing.title")}
-      </p>
+    <section className="rounded-2xl border border-slate-700 bg-surface-muted/60 p-3">
+      <h2 className="mb-2 text-sm font-semibold text-slate-200">{t("sharing.title")}</h2>
       <p className="mb-3 text-xs leading-relaxed text-slate-500">{t("sharing.hint")}</p>
       {err ? <p className="mb-2 text-sm text-amber-200">{err}</p> : null}
       {loading ? (
@@ -76,8 +99,9 @@ export function ListSharesEditor({ listId }: Props) {
                   key={s.id}
                   className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-600 px-2 py-2 text-sm"
                 >
-                  <span className="min-w-0 flex-1 truncate font-mono text-xs text-slate-300">
-                    {s.shareeUserId}
+                  <span className="min-w-0 flex-1 truncate text-slate-200"
+                    title={s.shareeEmail ?? s.shareeUserId}>
+                    {s.shareeEmail ?? s.shareeUserId}
                   </span>
                   <select
                     value={s.role}
@@ -104,10 +128,14 @@ export function ListSharesEditor({ listId }: Props) {
           )}
           <form onSubmit={onAdd} className="flex flex-col gap-2">
             <input
-              value={shareeId}
-              onChange={(e) => setShareeId(e.target.value)}
+              type="email"
+              required
+              autoComplete="off"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder={t("sharing.shareePlaceholder")}
-              className="min-h-touch rounded-xl border border-slate-600 bg-surface px-3 font-mono text-xs text-slate-100 placeholder:text-slate-500"
+              aria-label={t("sharing.shareePlaceholder")}
+              className="min-h-touch rounded-xl border border-slate-600 bg-surface px-3 text-base text-slate-100 placeholder:text-slate-500"
             />
             <div className="flex flex-wrap gap-2">
               <select
@@ -120,7 +148,8 @@ export function ListSharesEditor({ listId }: Props) {
               </select>
               <button
                 type="submit"
-                className="min-h-touch rounded-xl bg-accent px-4 text-sm font-semibold text-surface"
+                disabled={busy}
+                className="min-h-touch rounded-xl bg-accent px-4 text-sm font-semibold text-surface disabled:opacity-50"
               >
                 {t("sharing.add")}
               </button>
@@ -128,6 +157,6 @@ export function ListSharesEditor({ listId }: Props) {
           </form>
         </>
       )}
-    </div>
+    </section>
   );
 }

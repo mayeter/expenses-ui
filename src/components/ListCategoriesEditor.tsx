@@ -39,32 +39,43 @@ export function ListCategoriesEditor({ listId }: Props) {
     void load();
   }, [load]);
 
+  async function run(change: () => Promise<unknown>) {
+    setErr(null);
+    try {
+      await change();
+      await load();
+    } catch {
+      setErr(t("errors.saveFailed"));
+    }
+  }
+
   async function onCreate(e: React.FormEvent) {
     e.preventDefault();
     const name = newName.trim();
     if (!name) return;
-    await createListCategory(listId, { name });
-    setNewName("");
-    await load();
+    await run(async () => {
+      await createListCategory(listId, { name });
+      setNewName("");
+    });
   }
 
   async function onSaveEdit(id: number) {
     const name = editName.trim();
     if (!name) return;
-    await updateListCategory(listId, id, { name });
-    setEditingId(null);
-    await load();
+    await run(async () => {
+      await updateListCategory(listId, id, { name });
+      setEditingId(null);
+    });
   }
 
   async function onDelete(cat: Category) {
     if (!confirm(t("categories.deleteConfirm"))) return;
-    await deleteListCategory(listId, cat.id);
-    await load();
+    await run(() => deleteListCategory(listId, cat.id));
   }
 
   return (
-    <section className="mb-4 rounded-2xl border border-slate-700 bg-surface-muted/60 p-3">
-      <h3 className="mb-2 text-sm font-semibold text-slate-200">{t("categories.title")}</h3>
+    <section className="rounded-2xl border border-slate-700 bg-surface-muted/60 p-3">
+      <h2 className="mb-2 text-sm font-semibold text-slate-200">{t("categories.title")}</h2>
       {err ? (
         <p className="mb-2 text-sm text-amber-200">{err}</p>
       ) : null}
@@ -109,7 +120,7 @@ export function ListCategoriesEditor({ listId }: Props) {
                       type="button"
                       onClick={() => {
                         setEditingId(c.id);
-                        setEditName(c.name);
+                        setEditName(tCategory(c.slug, c.name));
                       }}
                       className="rounded-lg border border-slate-600 px-2 py-1 text-xs text-slate-300"
                     >
