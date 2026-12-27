@@ -244,7 +244,7 @@ export function Landing() {
     <div className="overflow-x-clip">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4">
         <span className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-50">
-          <Image src="/billing-icon.png" alt="" width={32} height={32} priority />
+          <Image src="/brand-icon.svg" alt="" width={32} height={32} priority />
           {t("app.title")}
         </span>
         <nav className="flex items-center gap-1 sm:gap-2">

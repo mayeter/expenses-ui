@@ -9,17 +9,17 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Harcamalar",
+  title: "Expenses",
   description: "Günlük harcama takibi (MVP)",
-  applicationName: "Harcamalar",
+  applicationName: "Expenses",
   icons: {
-    icon: [{ url: "/billing-icon.png", type: "image/png", sizes: "any" }],
-    apple: [{ url: "/billing-icon.png", type: "image/png" }],
+    icon: [{ url: "/brand-icon.svg", type: "image/svg+xml", sizes: "any" }],
+    apple: [{ url: "/apple-icon-180.png", type: "image/png", sizes: "180x180" }],
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Harcamalar",
+    title: "Expenses",
   },
 };
 

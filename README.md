@@ -21,7 +21,7 @@ Harcama kaydı, liste, filtreleme, düzenleme ve **çubuk + pasta** grafikleri; 
 - **Listeler:** Ad, para birimi, paylaşım, kategoriler ve silme `/list/:id/settings` (Düzenle) sayfasında.
 - **Paylaşım:** Email ile; BFF adresi Clerk üzerinden kullanıcı kimliğine çevirir (kişinin hesabı olmalı, `CLERK_SECRET_KEY` gerekir).
 - **Dil:** TR / EN — başlıktaki anahtar; `formatTry` / `formatDateTime` locale’e göre (`tr-TR` / `en-US`).
-- **PWA:** `app/manifest.ts`, `public/brand-icon.svg` (veya `public/billing-icon.png` ile manifest/metadata güncellenebilir).
+- **PWA:** `app/manifest.ts`, `public/brand-icon.svg` (logo kaynağı), `icon-512.png` ve `apple-icon-180.png` (ondan üretilen kare ikonlar).
 - **Geliştirme:** İsteğe bağlı `DEV_LAN_HOSTNAME` — `next.config.ts` içinde `allowedDevOrigins` (LAN IP ile `next dev`).
 
 ## Mobil stratejisi

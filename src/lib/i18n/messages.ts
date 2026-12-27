@@ -1,7 +1,7 @@
 export type Locale = "tr" | "en";
 
 const tr = {
-  "app.title": "Harcamalar",
+  "app.title": "Expenses",
   "lang.tr": "TR",
   "lang.en": "EN",
   "lang.switch": "Dil",

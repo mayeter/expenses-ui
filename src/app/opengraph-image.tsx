@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Harcamalar: ortak masrafların tek listesi";
+export const alt = "Expenses: ortak masrafların tek listesi";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -26,7 +26,17 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", width: 560 }}>
-          <div style={{ fontSize: 34, color: "#38bdf8" }}>Harcamalar</div>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 38 }}>
+            {/* Same mark as public/brand-icon.svg. */}
+            <svg width="72" height="72" viewBox="0 0 512 512" style={{ marginRight: 20 }}>
+              <rect width="512" height="512" rx="112" fill="#38bdf8" />
+              <path
+                fill="#0f172a"
+                d="M144 100H368V172H228V216H340V284H228V328H368V412L340 380L312 412L284 380L256 412L228 380L200 412L172 380L144 412Z"
+              />
+            </svg>
+            Expenses
+          </div>
           <div style={{ fontSize: 76, lineHeight: 1.05, marginTop: 24, letterSpacing: -2 }}>
             Ortak masrafların tek listesi
           </div>
